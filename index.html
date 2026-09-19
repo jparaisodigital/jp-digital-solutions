@@ -13,11 +13,28 @@
     <meta property="og:title" content="JP Digital Solutions">
     <meta property="og:description" content="Full Stack Development & Digital Solutions">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://jp-digitalsolutions.netlify.app/assets/images/projects/logo1.jpg">
-    <meta property="og:url" content="https://jp-digitalsolutions.netlify.app/">
+    
+    <meta
+    property="og:url"
+    content="https://jp-digitalsolutions.netlify.app/"
+    >
+    
+    <meta
+    property="og:image"
+    content="https://jp-digitalsolutions.netlify.app/assets/images/projects/vid1.gif"
+    >
+    
+    <meta
+    property="og:image:type"
+    content="image/gif"
+    >
+    
+    <meta
+    property="og:image:alt"
+    content="JP Digital Solutions animated developer preview"
+    >
+    
     <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
     
     
     
@@ -32,17 +49,69 @@
   <body>
     
     <!-- --- navigation --- -->
-    <nav class="nav" id="nav">
-      <div class="container nav-container">
-        <a href="#home" class="nav-logo">
-          <img src="assets/images/projects/logo.png" alt="JP Digital Solutions Logo">
-        </a> 
-        <div class="nav-links" id="nav-links"></div>
-        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
-          <span class="nav-toggle-icon"></span>
-        </button>
-      </div>
-    </nav>
+<nav class="nav" id="nav">
+  <div class="container nav-container">
+
+    <a href="#home" class="nav-logo">
+      <img
+        src="assets/images/projects/logo.png"
+        alt="JP Digital Solutions Logo"
+      >
+    </a>
+
+    <div class="nav-links" id="nav-links"></div>
+
+    <div class="nav-actions">
+
+      <button
+        class="theme-toggle"
+        id="theme-toggle"
+        type="button"
+        aria-label="Switch to Matrix mode"
+        aria-pressed="false"
+      >
+        <span class="theme-toggle-dot">
+
+          <svg
+            class="theme-icon theme-icon-sun"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+
+          <svg
+            class="theme-icon theme-icon-moon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path>
+          </svg>
+
+        </span>
+      </button>
+
+      <button
+        class="nav-toggle"
+        id="nav-toggle"
+        type="button"
+        aria-label="Toggle navigation"
+      >
+        <span class="nav-toggle-icon"></span>
+      </button>
+
+    </div>
+
+  </div>
+</nav>
     
     <!-- --- hero section --- -->
     <section id="home" class="hero">
@@ -135,33 +204,33 @@
       <div class="container footer-container">
         <p class="footer-text"></p>
       </div>
-    
-    <!-- Chatbot -->
-    <div id="chatbot-btn" class="chatbot-btn" aria-label="Open chat">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-      </svg>
-    </div>
-    
-    <div id="chatbot-window" class="chatbot-window">
-      <div class="chatbot-header">
-        <span>JP Digital Assistant</span>
-        <button id="chatbot-close" class="chatbot-close" aria-label="Close chat">×</button>
+      
+      <!-- Chatbot -->
+      <div id="chatbot-btn" class="chatbot-btn" aria-label="Open chat">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
       </div>
-      <div id="chatbot-messages" class="chatbot-messages">
-        <div class="chatbot-msg bot">
-          Hi! I’m JP’s portfolio assistant.<br>
-          Ask me anything about the work, skills, or projects.
+      
+      <div id="chatbot-window" class="chatbot-window">
+        <div class="chatbot-header">
+          <span>JP Digital Assistant</span>
+          <button id="chatbot-close" class="chatbot-close" aria-label="Close chat">×</button>
+        </div>
+        <div id="chatbot-messages" class="chatbot-messages">
+          <div class="chatbot-msg bot">
+            Hi! I’m JP’s portfolio assistant.<br>
+            Ask me anything about the work, skills, or projects.
+          </div>
+        </div>
+        <div class="chatbot-input-area">
+          <input type="text" id="chatbot-input" placeholder="Type a message..." autocomplete="off">
+          <button id="chatbot-send">Send</button>
         </div>
       </div>
-      <div class="chatbot-input-area">
-        <input type="text" id="chatbot-input" placeholder="Type a message..." autocomplete="off">
-        <button id="chatbot-send">Send</button>
-      </div>
-    </div>
-    
-    <!-- --- scripts --- -->
-    <script src="config.js"></script>
-    <script src="app.js"></script>
-  </body>
-  </html>
+      
+      <!-- --- scripts --- -->
+      <script src="config.js"></script>
+      <script src="app.js"></script>
+    </body>
+    </html>

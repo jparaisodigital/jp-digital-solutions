@@ -141,6 +141,30 @@ const config = {
   projects: [
     
     {
+      title: "ARCHWAY AGENCY",
+      category: "Archway International and Marketing Services Inc",
+      year: "2026",
+      image: "assets/images/projects/archway.PNG",
+      imageHover: "assets/images/projects/archway2.PNG",
+      description: "Agency with Google Sheets/Apps Script for editing Job Listings",
+      link: "https://archwayintl.com.ph/",
+      status: "live",
+      badge: ""
+    },
+    
+    {
+      title: "E-COMMERCE PLATFORM",
+      category: "ULTI REPS",
+      year: "2026",
+      image: "assets/images/projects/ultireps.PNG",
+      imageHover: "assets/images/projects/back5.PNG",
+      description: "E-commerce with Google Sheets/Apps Script stock & reservation management, Cloudflare Captcha, and manual payment tracking.",
+      link: "https://ultirepsph.com/",
+      status: "live",
+      badge: ""
+    },
+
+    {
       title: "E-COMMERCE PLATFORM",
       category: "RIPARADISE Streetwear",
       year: "2026",
@@ -160,18 +184,6 @@ const config = {
       imageHover: "assets/images/projects/back2.PNG",
       description: "Affordable static e‑commerce with same‑day delivery.",
       link: "https://dsr3000phworld.com/",
-      status: "live",
-      badge: ""
-    },
-
-    {
-      title: "E-COMMERCE PLATFORM",
-      category: "ULTI REPS",
-      year: "2026",
-      image: "assets/images/projects/ultireps.PNG",
-      imageHover: "assets/images/projects/back5.PNG",
-      description: "E-commerce with Google Sheets/Apps Script stock & reservation management, Cloudflare Captcha, and manual payment tracking.",
-      link: "https://ultirepsph.com/",
       status: "live",
       badge: ""
     },
@@ -199,7 +211,7 @@ const config = {
       status: "live",
       badge: "demo"
     },
-
+    
     {
       title: "SHOPIFY CUSTOM SITE",
       category: "Web Application",
@@ -210,8 +222,8 @@ const config = {
       link: "",
       status: "pending",
       badge: "demo"
-    }    
-    
+    }
+
   ],
   
   // --- DESIGN TOKENS ---

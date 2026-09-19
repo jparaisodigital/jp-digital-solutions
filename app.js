@@ -7,105 +7,397 @@
 document.addEventListener('DOMContentLoaded', () => {
   
   // --- Chatbot ---
- const initChatbot = () => {
-   const btn = document.getElementById('chatbot-btn');
-   const windowEl = document.getElementById('chatbot-window');
-   const closeBtn = document.getElementById('chatbot-close');
-   const messagesEl = document.getElementById('chatbot-messages');
-   const input = document.getElementById('chatbot-input');
-   const sendBtn = document.getElementById('chatbot-send');
- 
-   if (!btn || !windowEl) return;
- 
-   // Show button after 6 seconds
-   setTimeout(() => {
-     btn.classList.add('is-visible');
-   }, 6000);
- 
-   const openChat = () => {
-     // Remove the class first
-     windowEl.classList.remove('is-open');
-   
-     // Force a reflow so the browser forgets the previous animation
-     void windowEl.offsetWidth;
-   
-     // Add it again → animation plays from the start
-     windowEl.classList.add('is-open');
-     btn.classList.add('is-open');
-     input.focus();
-   };
-   
-   const closeChat = () => {
-     windowEl.classList.remove('is-open');
-     btn.classList.remove('is-open');
-   };
- 
-   btn.addEventListener('click', openChat);
-   closeBtn.addEventListener('click', closeChat);
- 
-   const addMessage = (text, type) => {
-     const msg = document.createElement('div');
-     msg.className = `chatbot-msg ${type}`;
-     msg.innerHTML = text;
-     messagesEl.appendChild(msg);
-     messagesEl.scrollTop = messagesEl.scrollHeight;
-   };
- 
-   const sendMessage = async () => {
-    const text = input.value.trim();
-    if (!text) return;
-  
-    addMessage(text, 'user');
-    input.value = '';
-    input.disabled = true;
-    sendBtn.disabled = true;
-  
-    try {
-      const WEBHOOK_URL = 'https://hook.eu1.make.com/3dd6boaspbizge9nppmg3ov5j42baojg';
-  
-      const response = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({ message: text })
-      });
-  
-      if (!response.ok) {
-        // Try to get error details
-        const errorData = await response.text();
-        console.error('Response error:', errorData);
-        throw new Error(`HTTP ${response.status}`);
+  const initChatbot = () => {
+    const btn = document.getElementById('chatbot-btn');
+    const windowEl = document.getElementById('chatbot-window');
+    const closeBtn = document.getElementById('chatbot-close');
+    const messagesEl = document.getElementById('chatbot-messages');
+    const input = document.getElementById('chatbot-input');
+    const sendBtn = document.getElementById('chatbot-send');
+    
+    if (!btn || !windowEl || !closeBtn || !messagesEl || !input || !sendBtn) return;
+    
+    const WEBHOOK_URL = 'https://hook.eu1.make.com/3dd6boaspbizge9nppmg3ov5j42baojg';
+    const MESSENGER_URL = 'https://m.me/jommel.paraisotumbokon';
+    const MAX_BOT_REPLIES = 5;
+    
+    let botReplyCount = 0;
+    let handoffShown = false;
+    
+    // Show chat head after 10 seconds
+    setTimeout(() => {
+      btn.classList.add('is-visible');
+    }, 10000);
+    
+    // Open / close chat
+    const openChat = () => {
+      windowEl.classList.remove('is-open');
+      void windowEl.offsetWidth;
+      windowEl.classList.add('is-open');
+      btn.classList.add('is-open');
+      
+      if (!handoffShown) {
+        input.focus();
       }
-  
-      const data = await response.json();
-      const reply = data.reply || data.message || data.text || 'Sorry, I could not process that.';
-      addMessage(reply, 'bot');
-    } catch (err) {
-      console.error('Fetch error:', err);
-      addMessage('Something went wrong. Please try again or email jparaiso.digital@gmail.com', 'bot');
-    }
-  
-    input.disabled = false;
-    sendBtn.disabled = false;
-    input.focus();
+    };
+    
+    const closeChat = () => {
+      windowEl.classList.remove('is-open');
+      btn.classList.remove('is-open');
+    };
+    
+    closeBtn.addEventListener('click', closeChat);
+    
+    // ESC closes chat
+    document.addEventListener('keydown', (e) => {
+      if (
+        e.key === 'Escape' &&
+        windowEl.classList.contains('is-open')
+      ) {
+        closeChat();
+      }
+    });
+    
+    // Draggable chat head
+    let isDragging = false;
+    let hasDragged = false;
+    let startX = 0;
+    let startY = 0;
+    let startLeft = 0;
+    let startTop = 0;
+    
+    const dragThreshold = 5;
+    
+    const startDrag = (e) => {
+      if (btn.classList.contains('is-open')) return;
+      
+      const point = e.touches ? e.touches[0] : e;
+      const rect = btn.getBoundingClientRect();
+      
+      isDragging = true;
+      hasDragged = false;
+      
+      startX = point.clientX;
+      startY = point.clientY;
+      startLeft = rect.left;
+      startTop = rect.top;
+      
+      btn.style.left = `${rect.left}px`;
+      btn.style.top = `${rect.top}px`;
+      btn.style.right = 'auto';
+      btn.style.bottom = 'auto';
+      
+      btn.classList.add('is-dragging');
+    };
+    
+    const drag = (e) => {
+      if (!isDragging) return;
+      
+      const point = e.touches ? e.touches[0] : e;
+      const deltaX = point.clientX - startX;
+      const deltaY = point.clientY - startY;
+      
+      if (
+        Math.abs(deltaX) > dragThreshold ||
+        Math.abs(deltaY) > dragThreshold
+      ) {
+        hasDragged = true;
+      }
+      
+      if (!hasDragged) return;
+      
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+      
+      const rect = btn.getBoundingClientRect();
+      const maxLeft = window.innerWidth - rect.width;
+      const maxTop = window.innerHeight - rect.height;
+      
+      const nextLeft = Math.min(
+        Math.max(0, startLeft + deltaX),
+        maxLeft
+      );
+      
+      const nextTop = Math.min(
+        Math.max(0, startTop + deltaY),
+        maxTop
+      );
+      
+      btn.style.left = `${nextLeft}px`;
+      btn.style.top = `${nextTop}px`;
+    };
+    
+    const endDrag = () => {
+      if (!isDragging) return;
+      
+      isDragging = false;
+      btn.classList.remove('is-dragging');
+      
+      if (hasDragged) {
+        setTimeout(() => {
+          hasDragged = false;
+        }, 50);
+      }
+    };
+    
+    btn.addEventListener('mousedown', startDrag);
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', endDrag);
+    
+    btn.addEventListener('touchstart', startDrag, { passive: true });
+    document.addEventListener('touchmove', drag, { passive: false });
+    document.addEventListener('touchend', endDrag);
+    
+    btn.addEventListener('click', (e) => {
+      if (hasDragged) {
+        e.preventDefault();
+        return;
+      }
+      
+      openChat();
+    });
+    
+    const addMessage = (text, type) => {
+      const msg = document.createElement('div');
+      msg.className = `chatbot-msg ${type}`;
+      msg.textContent = text;
+      messagesEl.appendChild(msg);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    };
+    
+    const showMessengerHandoff = () => {
+      if (handoffShown) return;
+      
+      handoffShown = true;
+      
+      const handoff = document.createElement('div');
+      handoff.className = 'chatbot-handoff';
+      
+      handoff.innerHTML = `
+        <p class="chatbot-handoff-title">
+          Want to continue the conversation?
+        </p>
+      
+        <p class="chatbot-handoff-text">
+          Chat directly with JP on Messenger.
+        </p>
+      
+        <a
+          href="${MESSENGER_URL}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="chatbot-messenger-link"
+        >
+          CONTINUE ON MESSENGER ↗
+        </a>
+      `;
+      
+      messagesEl.appendChild(handoff);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      
+      input.disabled = true;
+      sendBtn.disabled = true;
+      input.placeholder = 'Continue on Messenger';
+    };
+    
+    const sendMessage = async () => {
+      if (handoffShown) return;
+      
+      const text = input.value.trim();
+      
+      if (!text) return;
+      
+      addMessage(text, 'user');
+      
+      input.value = '';
+      input.disabled = true;
+      sendBtn.disabled = true;
+      
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          
+          body: JSON.stringify({
+            message: text
+          })
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.text();
+          
+          console.error(
+            'Response error:',
+            errorData
+          );
+          
+          throw new Error(
+            `HTTP ${response.status}`
+          );
+        }
+        
+        const data = await response.json();
+        
+        const reply =
+        data.reply ||
+        data.message ||
+        data.text ||
+        'Sorry, I could not process that.';
+        
+        addMessage(reply, 'bot');
+        
+        botReplyCount++;
+        
+        if (botReplyCount >= MAX_BOT_REPLIES) {
+          showMessengerHandoff();
+        }
+        
+      } catch (err) {
+        console.error(
+          'Fetch error:',
+          err
+        );
+        
+        addMessage(
+          'Something went wrong. Please try again or email jparaiso.digital@gmail.com',
+          'bot'
+        );
+      }
+      
+      if (!handoffShown) {
+        input.disabled = false;
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    };
+    
+    sendBtn.addEventListener(
+      'click',
+      sendMessage
+    );
+    
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
   };
-   
-   sendBtn.addEventListener('click', sendMessage);
-   input.addEventListener('keydown', (e) => {
-     if (e.key === 'Enter') sendMessage();
-   });
- };
- 
- initChatbot();
+  
+  initChatbot();
   
   // --- helper ---
   const createEl = (tag, className, text) => {
     const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (text) el.textContent = text;
+    
+    if (className) {
+      el.className = className;
+    }
+    
+    if (text) {
+      el.textContent = text;
+    }
+    
     return el;
+  };
+  
+  // ============================================
+  // THEME CONTROLLER
+  // ============================================
+  
+  let matrixRainActive = false;
+  let matrixAnimationFrame = null;
+  
+  const updateThemeToggles = () => {
+    const isMatrix =
+    document.body.classList.contains('matrix-mode');
+    
+    document
+    .querySelectorAll('.theme-toggle')
+    .forEach((toggle) => {
+      toggle.classList.toggle('is-matrix', isMatrix);
+      
+      toggle.setAttribute(
+        'aria-pressed',
+        String(isMatrix)
+      );
+      
+      toggle.setAttribute(
+        'aria-label',
+        isMatrix
+        ? 'Switch to light mode'
+        : 'Switch to Matrix mode'
+      );
+    });
+  };
+  
+  const stopMatrixRain = () => {
+    matrixRainActive = false;
+    
+    if (matrixAnimationFrame) {
+      cancelAnimationFrame(matrixAnimationFrame);
+      matrixAnimationFrame = null;
+    }
+    
+    const canvas =
+    document.getElementById('matrix-canvas');
+    
+    if (canvas) {
+      canvas.style.opacity = '0';
+      
+      setTimeout(() => {
+        canvas.remove();
+      }, 500);
+    }
+  };
+  
+  const setTheme = (mode) => {
+    const useMatrix =
+    mode === 'matrix';
+    
+    document.body.classList.toggle(
+      'matrix-mode',
+      useMatrix
+    );
+    
+    if (useMatrix) {
+      startMatrixRain();
+    } else {
+      stopMatrixRain();
+    }
+    
+    updateThemeToggles();
+  };
+  
+  const toggleTheme = () => {
+    const isMatrix =
+    document.body.classList.contains('matrix-mode');
+    
+    setTheme(
+      isMatrix
+      ? 'light'
+      : 'matrix'
+    );
+  };
+  
+  const initThemeToggle = () => {
+    document
+    .querySelectorAll('.theme-toggle')
+    .forEach((toggle) => {
+      toggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        toggleTheme();
+      });
+    });
+    
+    updateThemeToggles();
   };
   
   // --- navigation ---
@@ -116,54 +408,184 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Build main links
     config.nav.forEach(item => {
+      
       const a = createEl('a', '', item.label);
+      
       a.href = item.href;
+      
+      // Contact stays on desktop,
+      // but will be hidden inside mobile hamburger
+      if (item.label.toLowerCase() === 'contact') {
+        a.classList.add('nav-contact-link');
+      }
+      
       a.addEventListener('click', () => {
         closeMenu();
       });
+      
       navLinks.appendChild(a);
+      
     });
     
-    // Open / close helpers
+    
+    // =========================================
+    // MOBILE MENU FOOTER
+    // =========================================
+    
+    const menuFooter = document.createElement('div');
+    
+    menuFooter.className = 'nav-menu-footer';
+    
+    menuFooter.innerHTML = `
+    
+    <p class="nav-menu-tagline">
+      Full Stack Development &amp; Digital Solutions
+    </p>
+    
+    <div class="nav-menu-divider"></div>
+    
+    <div class="nav-menu-contact">
+    
+      <a
+        href="mailto:jparaiso.digital@gmail.com"
+        class="nav-menu-email"
+      >
+        jparaiso.digital@gmail.com
+      </a>
+    
+      <a
+        href="tel:+639241135071"
+        class="nav-menu-phone"
+      >
+        +63 924 113 5071
+      </a>
+    
+    </div>
+    
+    <div class="nav-menu-divider"></div>
+    
+    <div class="nav-menu-socials">
+    
+      <a
+        href="https://github.com/jparaisodigital"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub"
+      >
+        <img
+          src="assets/images/socials/github.svg"
+          alt=""
+        >
+      </a>
+    
+      <a
+        href="https://www.instagram.com/jparaiso___/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram"
+      >
+        <img
+          src="assets/images/socials/instagram.svg"
+          alt=""
+        >
+      </a>
+    
+      <a
+        href="https://www.facebook.com/jommel.paraisotumbokon"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Facebook"
+      >
+        <img
+          src="assets/images/socials/facebook.svg"
+          alt=""
+        >
+      </a>
+    
+    </div>
+    
+  `;
+    
+    navLinks.appendChild(menuFooter);
+    
+    
+    // =========================================
+    // OPEN / CLOSE HELPERS
+    // =========================================
+    
     const openMenu = () => {
+      
       navLinks.classList.add('active');
+      
       toggle.classList.add('active');
+      
       document.body.style.overflow = 'hidden';
+      
     };
+    
     
     const closeMenu = () => {
+      
       navLinks.classList.remove('active');
+      
       toggle.classList.remove('active');
+      
       document.body.style.overflow = '';
+      
     };
     
+    
     toggle.addEventListener('click', () => {
+      
       if (navLinks.classList.contains('active')) {
+        
         closeMenu();
+        
       } else {
+        
         openMenu();
+        
       }
+      
     });
+    
     
     // Escape key
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && navLinks.classList.contains('active')) {
+      
+      if (
+        e.key === 'Escape' &&
+        navLinks.classList.contains('active')
+      ) {
+        
         closeMenu();
+        
       }
+      
     });
+    
     
     // Close on resize to desktop
     window.addEventListener('resize', () => {
-      if (window.innerWidth > 768 && navLinks.classList.contains('active')) {
+      
+      if (
+        window.innerWidth > 768 &&
+        navLinks.classList.contains('active')
+      ) {
+        
         closeMenu();
+        
       }
+      
     });
+    
   };
   
   // --- hero text (prepared for letter assembly) ---
   const renderHero = () => {
     const titleEl = document.querySelector('.hero-title');
     const tagline = config.site.tagline;
+    
     titleEl.innerHTML = '';
     
     const lines = [
@@ -173,169 +595,323 @@ document.addEventListener('DOMContentLoaded', () => {
     
     lines.forEach((line, lineIndex) => {
       const lineSpan = createEl('span', 'hero-line');
-      lineSpan.style.display = 'block';          
+      
+      lineSpan.style.display = 'block';
       lineSpan.style.textAlign = 'center';
       
       const words = line.split(' ');
       
       words.forEach((word, wordIndex) => {
         const wordSpan = createEl('span', 'word');
+        
         wordSpan.style.display = 'inline-block';
         wordSpan.style.whiteSpace = 'nowrap';
         
         word.split('').forEach((char) => {
           const letterSpan = createEl('span', 'letter');
+          
           letterSpan.textContent = char;
+          
           wordSpan.appendChild(letterSpan);
         });
         
         lineSpan.appendChild(wordSpan);
         
-        // space between words (except last word of the line)
+        // space between words
         if (wordIndex < words.length - 1) {
           const space = createEl('span', 'word-space');
+          
           space.innerHTML = '&nbsp;';
           space.style.display = 'inline-block';
+          
           lineSpan.appendChild(space);
         }
       });
       
       titleEl.appendChild(lineSpan);
       
-      // small gap between the two lines
       if (lineIndex < lines.length - 1) {
-        const br = createEl('span', 'hero-line-gap');
+        const br = createEl(
+          'span',
+          'hero-line-gap'
+        );
+        
         br.style.display = 'block';
         br.style.height = '0.15em';
+        
         titleEl.appendChild(br);
       }
     });
     
-    document.querySelector('.hero-subtitle').textContent = config.site.title;
+    document.querySelector(
+      '.hero-subtitle'
+    ).textContent = config.site.title;
   };
   
   // --- floating tools + assembly ---
   const renderTools = () => {
-    const container = document.getElementById('tools-container');
-    // Preserve or create the wireframe SVG
-    let svg = document.getElementById('wireframe');
+    const container =
+    document.getElementById('tools-container');
+    
+    let svg =
+    document.getElementById('wireframe');
+    
     if (!svg) {
-      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('class', 'wireframe');
-      svg.setAttribute('id', 'wireframe');
+      svg =
+      document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'svg'
+      );
+      
+      svg.setAttribute(
+        'class',
+        'wireframe'
+      );
+      
+      svg.setAttribute(
+        'id',
+        'wireframe'
+      );
     }
-    // Clear tools only
-    Array.from(container.children).forEach(child => {
-      if (child.id !== 'wireframe') child.remove();
+    
+    Array.from(
+      container.children
+    ).forEach(child => {
+      if (child.id !== 'wireframe') {
+        child.remove();
+      }
     });
+    
     if (!container.contains(svg)) {
       container.appendChild(svg);
     }
     
-    const screenWidth = window.innerWidth;
+    const screenWidth =
+    window.innerWidth;
+    
     let device = 'desktop';
-    if (screenWidth <= 768) device = 'mobile';
-    else if (screenWidth <= 1024) device = 'tablet';
+    
+    if (screenWidth <= 768) {
+      device = 'mobile';
+    } else if (screenWidth <= 1024) {
+      device = 'tablet';
+    }
     
     config.tools.forEach((tool, index) => {
-      const item = createEl('div', 'tool-item');
+      const item = createEl(
+        'div',
+        'tool-item'
+      );
+      
       item.dataset.index = index;
       
-      // Parallax + orbit CSS vars
-      item.style.setProperty('--parallax-x', '0px');
-      item.style.setProperty('--parallax-y', '0px');
-      item.style.setProperty('--orbit-x', '0px');
-      item.style.setProperty('--orbit-y', '0px');
+      item.style.setProperty(
+        '--parallax-x',
+        '0px'
+      );
       
-      const pos = tool.position[device];
-      const size = tool.size[device];
+      item.style.setProperty(
+        '--parallax-y',
+        '0px'
+      );
       
-      item.style.left = `${pos.x}%`;
-      item.style.top = `${pos.y}%`;
-      item.style.width = `${size}px`;
-      item.style.height = `${size}px`;
+      item.style.setProperty(
+        '--orbit-x',
+        '0px'
+      );
       
-      // Calculate start offset (from edges, outward)
-      const startX = (pos.x < 50 ? -120 : 120) + (Math.random() * 40 - 20);
-      const startY = (pos.y < 50 ? -80 : 80) + (Math.random() * 30 - 15);
-      item.style.setProperty('--start-x', `${startX}px`);
-      item.style.setProperty('--start-y', `${startY}px`);
+      item.style.setProperty(
+        '--orbit-y',
+        '0px'
+      );
       
-      item.style.setProperty('--float-duration', `${tool.float.duration}s`);
-      item.style.setProperty('--float-delay', `${tool.float.delay}s`);
-      item.style.setProperty('--float-amplitude', `${tool.float.amplitude}px`);
-      item.style.setProperty('--float-drift-x', `${tool.float.driftX}px`);
+      const pos =
+      tool.position[device];
       
-      const inner = createEl('div', 'tool-inner');
-      inner.style.setProperty('--tool-color', tool.color);
+      const size =
+      tool.size[device];
       
-      const img = createEl('img');
+      item.style.left =
+      `${pos.x}%`;
+      
+      item.style.top =
+      `${pos.y}%`;
+      
+      item.style.width =
+      `${size}px`;
+      
+      item.style.height =
+      `${size}px`;
+      
+      const startX =
+      (pos.x < 50 ? -120 : 120) +
+      (Math.random() * 40 - 20);
+      
+      const startY =
+      (pos.y < 50 ? -80 : 80) +
+      (Math.random() * 30 - 15);
+      
+      item.style.setProperty(
+        '--start-x',
+        `${startX}px`
+      );
+      
+      item.style.setProperty(
+        '--start-y',
+        `${startY}px`
+      );
+      
+      item.style.setProperty(
+        '--float-duration',
+        `${tool.float.duration}s`
+      );
+      
+      item.style.setProperty(
+        '--float-delay',
+        `${tool.float.delay}s`
+      );
+      
+      item.style.setProperty(
+        '--float-amplitude',
+        `${tool.float.amplitude}px`
+      );
+      
+      item.style.setProperty(
+        '--float-drift-x',
+        `${tool.float.driftX}px`
+      );
+      
+      const inner =
+      createEl('div', 'tool-inner');
+      
+      inner.style.setProperty(
+        '--tool-color',
+        tool.color
+      );
+      
+      const img =
+      createEl('img');
+      
       img.src = tool.src;
       img.alt = tool.name;
       img.loading = 'lazy';
       
-      const label = createEl('span', 'tool-label', tool.name);
+      const label =
+      createEl(
+        'span',
+        'tool-label',
+        tool.name
+      );
       
       inner.appendChild(img);
       item.appendChild(inner);
       item.appendChild(label);
+      
       container.appendChild(item);
     });
   };
   
   // --- Assembly Sequence Controller ---
   const runAssemblySequence = () => {
-    const tools = document.querySelectorAll('.tool-item');
-    const letters = document.querySelectorAll('.hero-title .letter');
-    const svg = document.getElementById('wireframe');
+    const tools =
+    document.querySelectorAll(
+      '.tool-item'
+    );
     
-    // 1. Sequential tool entrance
+    const letters =
+    document.querySelectorAll(
+      '.hero-title .letter'
+    );
+    
+    const svg =
+    document.getElementById(
+      'wireframe'
+    );
+    
     tools.forEach((tool, i) => {
       setTimeout(() => {
-        tool.classList.add('is-assembled');
+        tool.classList.add(
+          'is-assembled'
+        );
       }, 180 + i * 160);
     });
     
-    // 2. After tools are mostly in → draw wireframe connections
-    const toolsInTime = 180 + tools.length * 160 + 200;
+    const toolsInTime =
+    180 +
+    tools.length * 160 +
+    200;
+    
     setTimeout(() => {
-      drawWireframe(tools, svg);
+      drawWireframe(
+        tools,
+        svg
+      );
     }, toolsInTime);
     
-    // 3. Letter reveal (slightly overlapping the end of tool entrance)
     setTimeout(() => {
       letters.forEach((letter, i) => {
         setTimeout(() => {
-          letter.classList.add('is-in');
+          letter.classList.add(
+            'is-in'
+          );
         }, i * 38);
       });
     }, toolsInTime - 400);
     
-    // 4. Start subtle orbit + enable full magnetic after everything settles
     setTimeout(() => {
-      tools.forEach(t => t.classList.add('is-orbiting'));
-      document.body.classList.add('assembly-complete');
+      tools.forEach(t =>
+        t.classList.add(
+          'is-orbiting'
+        )
+      );
+      
+      document.body.classList.add(
+        'assembly-complete'
+      );
     }, toolsInTime + 900);
   };
   
   // --- Wireframe lines between tools ---
   const drawWireframe = (tools, svg) => {
-    if (!svg || tools.length < 2) return;
+    if (!svg || tools.length < 2) {
+      return;
+    }
     
-    svg.setAttribute('width', window.innerWidth);
-    svg.setAttribute('height', window.innerHeight);
+    svg.setAttribute(
+      'width',
+      window.innerWidth
+    );
+    
+    svg.setAttribute(
+      'height',
+      window.innerHeight
+    );
+    
     svg.style.width = '100%';
     svg.style.height = '100%';
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    
+    while (svg.firstChild) {
+      svg.removeChild(svg.firstChild);
+    }
     
     const pairs = [
-      [6, 1], [1, 4], [4, 8], [8, 0],
-      [0, 5], [5, 3], [3, 9], [9, 7],
-      [7, 10], [10, 2], [2, 6]
+      [6, 1],
+      [1, 4],
+      [4, 8],
+      [8, 0],
+      [0, 5],
+      [5, 3],
+      [3, 9],
+      [9, 7],
+      [7, 10],
+      [10, 2],
+      [2, 6]
     ];
     
     const getCenter = (el) => {
-      const r = el.getBoundingClientRect();
+      const r =
+      el.getBoundingClientRect();
+      
       return {
         x: r.left + r.width / 2,
         y: r.top + r.height / 2
@@ -343,19 +919,51 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     
     pairs.forEach(([a, b]) => {
-      if (!tools[a] || !tools[b]) return;
+      if (!tools[a] || !tools[b]) {
+        return;
+      }
       
-      const p1 = getCenter(tools[a]);
-      const p2 = getCenter(tools[b]);
+      const p1 =
+      getCenter(tools[a]);
       
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', p1.x);
-      line.setAttribute('y1', p1.y);
-      line.setAttribute('x2', p2.x);
-      line.setAttribute('y2', p2.y);
-      line.style.strokeDasharray = '4 6';
-      line.style.strokeDashoffset = '0';
-      line.classList.add('is-drawn');
+      const p2 =
+      getCenter(tools[b]);
+      
+      const line =
+      document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'line'
+      );
+      
+      line.setAttribute(
+        'x1',
+        p1.x
+      );
+      
+      line.setAttribute(
+        'y1',
+        p1.y
+      );
+      
+      line.setAttribute(
+        'x2',
+        p2.x
+      );
+      
+      line.setAttribute(
+        'y2',
+        p2.y
+      );
+      
+      line.style.strokeDasharray =
+      '4 6';
+      
+      line.style.strokeDashoffset =
+      '0';
+      
+      line.classList.add(
+        'is-drawn'
+      );
       
       svg.appendChild(line);
     });
@@ -363,140 +971,271 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // --- services ---
   const renderServices = () => {
+    const grid =
+    document.getElementById(
+      'services-grid'
+    );
     
-    const grid = document.getElementById("services-grid");
-    
-    config.services.forEach((service, index) => {
-      
-      const item = createEl("div", "service-item");
-      
-      const num = createEl("span", "service-number", `0${index + 1}`);
-      
-      const title = createEl("h3", "service-title", service.title);
-      
-      const desc = createEl("p", "service-desc", service.desc);
-      
-      // Content wrapper
-      const content = createEl("div", "service-content");
-      
-      content.appendChild(num);
-      
-      content.appendChild(title);
-      
-      content.appendChild(desc);
-      
-      item.appendChild(content);
-      
-      // Web Development glyph (Service #1 only)
-      const glyph = createEl("div", "service-glyph");
-      
-      if (index === 0) {
-        glyph.innerHTML = `<span class="glyph-code"></span>`;
+    config.services.forEach(
+      (service, index) => {
+        
+        const item =
+        createEl(
+          'div',
+          'service-item'
+        );
+        
+        const num =
+        createEl(
+          'span',
+          'service-number',
+          `0${index + 1}`
+        );
+        
+        const title =
+        createEl(
+          'h3',
+          'service-title',
+          service.title
+        );
+        
+        const desc =
+        createEl(
+          'p',
+          'service-desc',
+          service.desc
+        );
+        
+        const content =
+        createEl(
+          'div',
+          'service-content'
+        );
+        
+        content.appendChild(num);
+        content.appendChild(title);
+        content.appendChild(desc);
+        
+        item.appendChild(content);
+        
+        const glyph =
+        createEl(
+          'div',
+          'service-glyph'
+        );
+        
+        if (index === 0) {
+          glyph.innerHTML =
+          '<span class="glyph-code"></span>';
+        }
+        else if (index === 1) {
+          glyph.innerHTML =
+          '<span class="glyph-ui"></span>';
+        }
+        else if (index === 2) {
+          glyph.innerHTML =
+          '<span class="glyph-network"></span>';
+        }
+        else if (index === 3) {
+          glyph.innerHTML =
+          '<span class="glyph-stack"></span>';
+        }
+        
+        item.appendChild(glyph);
+        grid.appendChild(item);
       }
-      
-      else if (index === 1) {
-        glyph.innerHTML = `<span class="glyph-ui"></span>`;
-      }
-      
-      else if (index === 2) {
-        glyph.innerHTML = `<span class="glyph-network"></span>`;
-      }
-      
-      else if (index === 3) {
-        glyph.innerHTML = `<span class="glyph-stack"></span>`;
-      }
-      
-      item.appendChild(glyph);
-      
-      grid.appendChild(item);
-      
-    });
-    
+    );
   };
   
   // --- work ---
   const renderWork = () => {
-    const grid = document.getElementById('work-grid');
+    const grid =
+    document.getElementById(
+      'work-grid'
+    );
     
     config.projects.forEach(project => {
-      const hasLink = project.link && project.link !== '#';
-      const hasDesc = project.description && project.description.trim() !== '';
-      const hasHoverImage = project.imageHover && project.imageHover.trim() !== '';
+      const hasLink =
+      project.link &&
+      project.link !== '#';
       
-      const item = createEl('div', 'work-item');
-      if (hasDesc) item.classList.add('work-item--expandable');
-      if (hasHoverImage) item.classList.add('work-item--has-hover');
+      const hasDesc =
+      project.description &&
+      project.description.trim() !== '';
       
-      // --- Image container with crossfade support ---
-      const imgContainer = createEl('div', 'work-image');
+      const hasHoverImage =
+      project.imageHover &&
+      project.imageHover.trim() !== '';
       
-      // Primary image
-      const img = createEl('img', 'work-img-primary');
-      img.src = project.image;
-      img.alt = project.title;
-      img.loading = 'lazy';
+      const item =
+      createEl(
+        'div',
+        'work-item'
+      );
+      
+      if (hasDesc) {
+        item.classList.add(
+          'work-item--expandable'
+        );
+      }
+      
+      if (hasHoverImage) {
+        item.classList.add(
+          'work-item--has-hover'
+        );
+      }
+      
+      const imgContainer =
+      createEl(
+        'div',
+        'work-image'
+      );
+      
+      const img =
+      createEl(
+        'img',
+        'work-img-primary'
+      );
+      
+      img.src =
+      project.image;
+      
+      img.alt =
+      project.title;
+      
+      img.loading =
+      'lazy';
+      
       img.onerror = () => {
-        img.style.display = 'none';
-        imgContainer.textContent = '[ Image Placeholder ]';
+        img.style.display =
+        'none';
+        
+        imgContainer.textContent =
+        '[ Image Placeholder ]';
       };
+      
       imgContainer.appendChild(img);
       
-      // Secondary / hover image
       if (hasHoverImage) {
-        const imgHover = createEl('img', 'work-img-hover');
-        imgHover.src = project.imageHover;
-        imgHover.alt = project.title + ' alternate view';
-        imgHover.loading = 'lazy';
-        imgContainer.appendChild(imgHover);
+        const imgHover =
+        createEl(
+          'img',
+          'work-img-hover'
+        );
         
-        // Mobile: tap to toggle
-        imgContainer.addEventListener('click', (e) => {
-          // Only toggle on touch devices / small screens
-          if (window.matchMedia('(hover: none)').matches) {
-            e.preventDefault();
-            item.classList.toggle('is-showing-hover');
+        imgHover.src =
+        project.imageHover;
+        
+        imgHover.alt =
+        project.title +
+        ' alternate view';
+        
+        imgHover.loading =
+        'lazy';
+        
+        imgContainer.appendChild(
+          imgHover
+        );
+        
+        imgContainer.addEventListener(
+          'click',
+          (e) => {
+            if (
+              window.matchMedia(
+                '(hover: none)'
+              ).matches
+            ) {
+              e.preventDefault();
+              
+              item.classList.toggle(
+                'is-showing-hover'
+              );
+            }
           }
-        });
+        );
       }
       
-      // --- DEMO BADGE ---
       if (project.badge === 'demo') {
-        const badge = createEl('span', 'work-badge', 'DEMO');
-        imgContainer.appendChild(badge);
+        const badge =
+        createEl(
+          'span',
+          'work-badge',
+          'DEMO'
+        );
+        
+        imgContainer.appendChild(
+          badge
+        );
       }
       
-      const info = createEl('div', 'work-info');
-      const titleRow = createEl('div', 'work-title-row');
+      const info =
+      createEl(
+        'div',
+        'work-info'
+      );
       
-      const title = createEl('h3', 'work-title', project.title);
+      const titleRow =
+      createEl(
+        'div',
+        'work-title-row'
+      );
+      
+      const title =
+      createEl(
+        'h3',
+        'work-title',
+        project.title
+      );
+      
       titleRow.appendChild(title);
       
       if (project.status) {
-        const status = createEl(
+        const status =
+        createEl(
           'span',
           `project-status project-status--${project.status}`
         );
         
         status.innerHTML =
-        project.status === "live"
+        project.status === 'live'
         ? '<span class="status-dot"></span>LIVE'
         : '<span class="status-dot"></span>COMING SOON';
         
-        item.appendChild(status);  
+        item.appendChild(status);
       }
       
-      // --- ACCORDION TOGGLE ---
       let toggleBtn = null;
+      
       if (hasDesc) {
-        toggleBtn = createEl('button', 'work-toggle');
-        toggleBtn.type = 'button';
-        toggleBtn.setAttribute('aria-expanded', 'false');
-        toggleBtn.setAttribute('aria-label', 'Show project details');
-        toggleBtn.innerHTML = '<span class="work-toggle-icon"></span>';
-        titleRow.appendChild(toggleBtn);
+        toggleBtn =
+        createEl(
+          'button',
+          'work-toggle'
+        );
+        
+        toggleBtn.type =
+        'button';
+        
+        toggleBtn.setAttribute(
+          'aria-expanded',
+          'false'
+        );
+        
+        toggleBtn.setAttribute(
+          'aria-label',
+          'Show project details'
+        );
+        
+        toggleBtn.innerHTML =
+        '<span class="work-toggle-icon"></span>';
+        
+        titleRow.appendChild(
+          toggleBtn
+        );
       }
       
-      const meta = createEl(
+      const meta =
+      createEl(
         'p',
         'work-meta',
         `${project.category} / ${project.year}`
@@ -505,58 +1244,147 @@ document.addEventListener('DOMContentLoaded', () => {
       info.appendChild(titleRow);
       info.appendChild(meta);
       
-      // --- EXPANDABLE DESCRIPTION ---
       if (hasDesc) {
-        const descWrap = createEl('div', 'work-description-wrap');
-        const desc = createEl('p', 'work-description', project.description);
+        const descWrap =
+        createEl(
+          'div',
+          'work-description-wrap'
+        );
+        
+        const desc =
+        createEl(
+          'p',
+          'work-description',
+          project.description
+        );
+        
         descWrap.appendChild(desc);
         info.appendChild(descWrap);
         
-        toggleBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const isOpen = item.classList.toggle('is-expanded');
-          toggleBtn.setAttribute('aria-expanded', String(isOpen));
-        });
+        toggleBtn.addEventListener(
+          'click',
+          (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const isOpen =
+            item.classList.toggle(
+              'is-expanded'
+            );
+            
+            toggleBtn.setAttribute(
+              'aria-expanded',
+              String(isOpen)
+            );
+          }
+        );
       }
       
       // --- VIEW PROJECT LINK ---
       if (hasLink) {
-        const viewLink = createEl('a', 'work-view-link', 'View Project ↗');
-        viewLink.href = project.link;
-        viewLink.target = '_blank';
-        viewLink.rel = 'noopener noreferrer';
-        info.appendChild(viewLink);
+        const viewWrap =
+        createEl(
+          'div',
+          'work-view-wrap'
+        );
+        
+        const viewLink =
+        createEl(
+          'a',
+          'work-view-link',
+          'View Project'
+        );
+        
+        viewLink.href =
+        project.link;
+        
+        viewLink.target =
+        '_blank';
+        
+        viewLink.rel =
+        'noopener noreferrer';
+        
+        const arrowWindow =
+        createEl(
+          'span',
+          'work-view-arrow-wrap'
+        );
+        
+        arrowWindow.setAttribute(
+          'aria-hidden',
+          'true'
+        );
+        
+        const arrow =
+        createEl(
+          'span',
+          'work-view-arrow',
+          '←'
+        );
+        
+        arrowWindow.appendChild(
+          arrow
+        );
+        
+        viewWrap.appendChild(
+          viewLink
+        );
+        
+        viewWrap.appendChild(
+          arrowWindow
+        );
+        
+        info.appendChild(
+          viewWrap
+        );
       }
       
-      item.appendChild(imgContainer);
-      item.appendChild(info);
-      grid.appendChild(item);
+      item.appendChild(
+        imgContainer
+      );
+      
+      item.appendChild(
+        info
+      );
+      
+      grid.appendChild(
+        item
+      );
     });
   };
   
   // --- about ---
   const renderAbout = () => {
-    const content = document.getElementById('about-content');
+    const content =
+    document.getElementById(
+      'about-content'
+    );
     
-    const textCol = createEl('div', 'about-text');
+    const textCol =
+    createEl(
+      'div',
+      'about-text'
+    );
     
-    const p1 = createEl(
+    const p1 =
+    createEl(
       'p',
       '',
       `I'm the developer behind ${config.site.name}, based in the Philippines.`
     );
     
-    const p2 = createEl(
+    const p2 =
+    createEl(
       'p',
       '',
-      `I build modern websites and business systems designed to help businesses establish a strong online presence and operate more efficiently.`
+      'I build modern websites and business systems designed to help businesses establish a strong online presence and operate more efficiently.'
     );
     
-    const p3 = createEl(
+    const p3 =
+    createEl(
       'p',
       '',
-      `With a background in IT support, systems administration, and full-stack web development, I focus on performance, reliability, and user experience in every project I build.`
+      'With a background in IT support, systems administration, and full-stack web development, I focus on performance, reliability, and user experience in every project I build.'
     );
     
     textCol.appendChild(p1);
@@ -565,389 +1393,767 @@ document.addEventListener('DOMContentLoaded', () => {
     
     content.appendChild(textCol);
     
-    const stackCol = createEl('div', 'about-stack');
+    const stackCol =
+    createEl(
+      'div',
+      'about-stack'
+    );
     
-    const stackTitle = createEl('h3', 'stack-title', 'Tech Stack');
-    stackTitle.style.marginBottom = '16px';
-    stackTitle.style.fontSize = '20px';
+    const stackTitle =
+    createEl(
+      'h3',
+      'stack-title',
+      'Tech Stack'
+    );
     
-    const stackList = createEl('ul', '', '');
-    stackList.style.listStyle = 'none';
-    stackList.style.fontFamily = 'var(--font-heading)';
-    stackList.style.fontSize = '14px';
-    stackList.style.color = 'var(--text-muted)';
+    stackTitle.style.marginBottom =
+    '16px';
+    
+    stackTitle.style.fontSize =
+    '20px';
+    
+    const stackList =
+    createEl(
+      'ul',
+      '',
+      ''
+    );
+    
+    stackList.style.listStyle =
+    'none';
+    
+    stackList.style.fontFamily =
+    'var(--font-heading)';
+    
+    stackList.style.fontSize =
+    '14px';
+    
+    stackList.style.color =
+    'var(--text-muted)';
     
     config.tools.forEach(tool => {
+      const li =
+      createEl(
+        'li',
+        'stack-item'
+      );
       
-      const li = createEl('li', 'stack-item');
+      li.dataset.tool =
+      tool.name;
       
-      li.dataset.tool = tool.name;
+      const marker =
+      createEl(
+        'span',
+        'stack-marker'
+      );
       
-      const marker = createEl('span', 'stack-marker');
-      
-      const text = createEl('span', 'stack-text', tool.name);
+      const text =
+      createEl(
+        'span',
+        'stack-text',
+        tool.name
+      );
       
       li.appendChild(marker);
       li.appendChild(text);
       
       stackList.appendChild(li);
-      
     });
     
-    stackCol.appendChild(stackTitle);
-    stackCol.appendChild(stackList);
+    stackCol.appendChild(
+      stackTitle
+    );
     
-    content.appendChild(stackCol);
+    stackCol.appendChild(
+      stackList
+    );
+    
+    content.appendChild(
+      stackCol
+    );
   };
   
   // --- contact ---
   const renderContact = () => {
-    const container = document.getElementById('contact-content');
+    const container =
+    document.getElementById(
+      'contact-content'
+    );
     
     container.innerHTML = `
-    <div class="contact-info">
-      <h3>Let's build something together.</h3>
-    
-      <button
-  class="contact-email"
-  id="copy-email-btn"
-  type="button"
-  aria-label="Copy email address"
->
-  <span class="contact-email-text">${config.site.email}</span>
-  <span class="contact-email-icon" aria-hidden="true"></span>
-  <span class="copied-tooltip">Copied</span>
-</button>
-    
-      <a
-        class="contact-phone"
-        href="tel:+639241135071"
-        aria-label="Call +63 924 113 5071"
-        title="Tap to call"
-      >
-        +63 924 113 5071
-      </a>
-    
-      <p class="contact-location">
-        ${config.site.location}
-      </p>
-    
-      <div class="contact-socials">
-        <a
-          href="https://github.com/jparaisodigital"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub"
-        >
-          <img src="assets/images/socials/github.svg" alt="GitHub">
-        </a>
-    
-        <a
-          href="https://www.instagram.com/jparaiso___/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Instagram"
-        >
-          <img src="assets/images/socials/instagram.svg" alt="Instagram">
-        </a>
-    
-        <a
-          href="https://www.facebook.com/jommel.paraisotumbokon"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Facebook"
-        >
-          <img src="assets/images/socials/facebook.svg" alt="Facebook">
-        </a>
-      </div>
-    </div>
-    
-    <div class="contact-form">
-      <h3>Tell me about your project.</h3>
-    
-      <form
-        id="contact-form"
-        action="https://formspree.io/f/xjgnjrqb"
-        method="POST"
-      >
-        <input
-          type="text"
-          name="name"
-          placeholder="Your name"
-          required
-        >
-    
-        <input
-          type="email"
-          name="email"
-          placeholder="Email address"
-          required
-        >
-    
-        <select
-          name="project"
-          required
-        >
-          <option value="">Select project type</option>
-          <option value="Web Development">Web Development</option>
-          <option value="UI / UX Design">UI / UX Design</option>
-          <option value="Backend Development">Backend Development</option>
-          <option value="Full Stack Solution">Full Stack Solution</option>
-          <option value="Other">Other</option>
-        </select>
-    
-        <textarea
-          name="message"
-          rows="5"
-          placeholder="Tell me about your project..."
-          required
-        ></textarea>
+      <div class="contact-info">
+        <h3>Let's build something together.</h3>
     
         <button
-          id="contact-submit"
-          type="submit"
+          class="contact-email"
+          id="copy-email-btn"
+          type="button"
+          aria-label="Copy email address"
         >
-          START A PROJECT +
+          <span class="contact-email-text">
+            ${config.site.email}
+          </span>
+    
+          <span
+            class="contact-email-icon"
+            aria-hidden="true"
+          ></span>
+    
+          <span class="copied-tooltip">
+            Copied
+          </span>
         </button>
     
-        <p id="contact-status"></p>
-      </form>
-    </div>
-  `;
+        <a
+          class="contact-phone"
+          href="tel:+639241135071"
+          aria-label="Call +63 924 113 5071"
+          title="Tap to call"
+        >
+          +63 924 113 5071
+        </a>
+    
+        <p class="contact-location">
+          ${config.site.location}
+        </p>
+    
+        <div class="contact-socials">
+    
+          <a
+            href="https://github.com/jparaisodigital"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+          >
+            <img
+              src="assets/images/socials/github.svg"
+              alt="GitHub"
+            >
+          </a>
+    
+          <a
+            href="https://www.instagram.com/jparaiso___/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+          >
+            <img
+              src="assets/images/socials/instagram.svg"
+              alt="Instagram"
+            >
+          </a>
+    
+          <a
+            href="https://www.facebook.com/jommel.paraisotumbokon"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+          >
+            <img
+              src="assets/images/socials/facebook.svg"
+              alt="Facebook"
+            >
+          </a>
+    
+        </div>
+      </div>
+    
+      <div class="contact-form">
+    
+        <h3>
+          Tell me about your project.
+        </h3>
+    
+        <form
+          id="contact-form"
+          action="https://formspree.io/f/xjgnjrqb"
+          method="POST"
+        >
+    
+          <input
+            type="text"
+            name="name"
+            placeholder="Your name"
+            required
+          >
+    
+          <input
+            type="email"
+            name="email"
+            placeholder="Email address"
+            required
+          >
+    
+          <select
+            name="project"
+            required
+          >
+            <option value="">
+              Select project type
+            </option>
+    
+            <option value="Web Development">
+              Web Development
+            </option>
+    
+            <option value="UI / UX Design">
+              UI / UX Design
+            </option>
+    
+            <option value="Backend Development">
+              Backend Development
+            </option>
+    
+            <option value="Full Stack Solution">
+              Full Stack Solution
+            </option>
+    
+            <option value="Other">
+              Other
+            </option>
+    
+          </select>
+    
+          <textarea
+            name="message"
+            rows="5"
+            placeholder="Tell me about your project..."
+            required
+          ></textarea>
+    
+          <button
+            id="contact-submit"
+            type="submit"
+          >
+            START A PROJECT +
+          </button>
+    
+          <p id="contact-status"></p>
+    
+        </form>
+    
+      </div>
+    `;
   };
-  // --- copy email button (checkmark + color feedback) ---
+  
+  // --- copy email button ---
   const initCopyEmail = () => {
-    const btn = document.getElementById('copy-email-btn');
-    if (!btn) return;
+    const btn =
+    document.getElementById(
+      'copy-email-btn'
+    );
+    
+    if (!btn) {
+      return;
+    }
     
     let resetTimeout = null;
     
-    btn.addEventListener('click', async () => {
-      const email = config.site.email;
-      
-      try {
-        await navigator.clipboard.writeText(email);
-      } catch (err) {
-        // fallback para sa mas lumang browsers
-        const temp = document.createElement('textarea');
-        temp.value = email;
-        temp.style.position = 'fixed';
-        temp.style.opacity = '0';
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
+    btn.addEventListener(
+      'click',
+      async () => {
+        const email =
+        config.site.email;
+        
+        try {
+          await navigator.clipboard.writeText(
+            email
+          );
+        } catch (err) {
+          const temp =
+          document.createElement(
+            'textarea'
+          );
+          
+          temp.value =
+          email;
+          
+          temp.style.position =
+          'fixed';
+          
+          temp.style.opacity =
+          '0';
+          
+          document.body.appendChild(
+            temp
+          );
+          
+          temp.select();
+          
+          document.execCommand(
+            'copy'
+          );
+          
+          document.body.removeChild(
+            temp
+          );
+        }
+        
+        btn.classList.add(
+          'is-copied'
+        );
+        
+        clearTimeout(
+          resetTimeout
+        );
+        
+        resetTimeout =
+        setTimeout(() => {
+          btn.classList.remove(
+            'is-copied'
+          );
+        }, 1800);
       }
-      
-      btn.classList.add('is-copied');
-      
-      clearTimeout(resetTimeout);
-      resetTimeout = setTimeout(() => {
-        btn.classList.remove('is-copied');
-      }, 1800);
-    });
-  };
-  // --- footer ---
-  const renderFooter = () => {
-    const year = new Date().getFullYear();
-    document.querySelector('.footer-text').textContent = `© ${year} ${config.site.name}. All rights reserved.`;
+    );
   };
   
-  // --- scroll reveal (kept) ---
+  // --- footer ---
+  const renderFooter = () => {
+    const year =
+    new Date().getFullYear();
+    
+    document.querySelector(
+      '.footer-text'
+    ).textContent =
+    `© ${year} ${config.site.name}. All rights reserved.`;
+  };
+  
+  // --- scroll reveal ---
   const initScrollReveal = () => {
-    const labels = document.querySelectorAll('.section-label');
+    const labels =
+    document.querySelectorAll(
+      '.section-label'
+    );
+    
     labels.forEach(label => {
-      label.style.opacity = '0';
-      label.style.transform = 'translateX(-30px)';
-      label.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+      label.style.opacity =
+      '0';
       
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateX(0)';
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.8 });
+      label.style.transform =
+      'translateX(-30px)';
+      
+      label.style.transition =
+      'opacity 0.8s ease, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+      
+      const observer =
+      new IntersectionObserver(
+        (entries) => {
+          entries.forEach(entry => {
+            if (
+              entry.isIntersecting
+            ) {
+              entry.target.classList.add(
+                'is-visible'
+              );
+              
+              entry.target.style.opacity =
+              '1';
+              
+              entry.target.style.transform =
+              'translateX(0)';
+              
+              observer.unobserve(
+                entry.target
+              );
+            }
+          });
+        },
+        {
+          threshold: 0.8
+        }
+      );
+      
       observer.observe(label);
     });
     
-    const services = document.querySelectorAll('.service-item');
-    services.forEach((item, index) => {
-      const randomDelay = (index * 0.1) + (Math.random() * 0.1);
-      item.style.transitionDelay = `${randomDelay}s`;
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.2 });
-      observer.observe(item);
-    });
+    const services =
+    document.querySelectorAll(
+      '.service-item'
+    );
     
-    const works = document.querySelectorAll('.work-item');
-    works.forEach((item, index) => {
-      const randomDelay = (index * 0.15) + (Math.random() * 0.1);
-      item.style.transitionDelay = `${randomDelay}s`;
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
+    services.forEach(
+      (item, index) => {
+        const randomDelay =
+        (index * 0.1) +
+        (Math.random() * 0.1);
+        
+        item.style.transitionDelay =
+        `${randomDelay}s`;
+        
+        const observer =
+        new IntersectionObserver(
+          (entries) => {
+            entries.forEach(entry => {
+              if (
+                entry.isIntersecting
+              ) {
+                entry.target.classList.add(
+                  'is-visible'
+                );
+                
+                observer.unobserve(
+                  entry.target
+                );
+              }
+            });
+          },
+          {
+            threshold: 0.2
           }
-        });
-      }, { threshold: 0.2 });
-      observer.observe(item);
-    });
+        );
+        
+        observer.observe(item);
+      }
+    );
+    
+    const works =
+    document.querySelectorAll(
+      '.work-item'
+    );
+    
+    works.forEach(
+      (item, index) => {
+        const randomDelay =
+        (index * 0.15) +
+        (Math.random() * 0.1);
+        
+        item.style.transitionDelay =
+        `${randomDelay}s`;
+        
+        const observer =
+        new IntersectionObserver(
+          (entries) => {
+            entries.forEach(entry => {
+              if (
+                entry.isIntersecting
+              ) {
+                entry.target.classList.add(
+                  'is-visible'
+                );
+                
+                observer.unobserve(
+                  entry.target
+                );
+              }
+            });
+          },
+          {
+            threshold: 0.2
+          }
+        );
+        
+        observer.observe(item);
+      }
+    );
   };
   
-  // --- Scramble once only (first hover after assembly) ---
+  // --- Scramble once only ---
   const initScrambleEffect = () => {
-    const el = document.querySelector('.hero-title');
-    if (!el) return;
+    const el =
+    document.querySelector(
+      '.hero-title'
+    );
     
-    const originalText = config.site.tagline;
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()';
+    if (!el) {
+      return;
+    }
+    
+    const originalText =
+    config.site.tagline;
+    
+    const chars =
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()';
+    
     let iteration = 0;
     let interval = null;
-    let hasScrambled = false; 
+    let hasScrambled = false;
     
-    el.addEventListener('mouseenter', () => {
-      if (!document.body.classList.contains('assembly-complete')) return;
-      if (hasScrambled) return;
-      
-      hasScrambled = true;
-      clearInterval(interval);
-      iteration = 0;
-      
-      interval = setInterval(() => {
-        const letters = el.querySelectorAll('.letter');
-        const cleanText = originalText.replace(/\s/g, '');
-        
-        letters.forEach((span, index) => {
-          if (index < iteration) {
-            span.textContent = cleanText[index] || span.textContent;
-            span.classList.remove('scramble-char');
-          } else {
-            span.textContent = chars[Math.floor(Math.random() * chars.length)];
-            span.classList.add('scramble-char');
-          }
-        });
-        
-        if (iteration >= cleanText.length) {
-          clearInterval(interval);
-          letters.forEach((span, index) => {
-            span.textContent = cleanText[index] || '';
-            span.classList.remove('scramble-char');
-          });
+    el.addEventListener(
+      'mouseenter',
+      () => {
+        if (
+          !document.body.classList.contains(
+            'assembly-complete'
+          )
+        ) {
+          return;
         }
-        iteration += 1 / 4;
-      }, 28);
-    });
+        
+        if (hasScrambled) {
+          return;
+        }
+        
+        hasScrambled = true;
+        
+        clearInterval(
+          interval
+        );
+        
+        iteration = 0;
+        
+        interval =
+        setInterval(() => {
+          const letters =
+          el.querySelectorAll(
+            '.letter'
+          );
+          
+          const cleanText =
+          originalText.replace(
+            /\s/g,
+            ''
+          );
+          
+          letters.forEach(
+            (span, index) => {
+              if (
+                index < iteration
+              ) {
+                span.textContent =
+                cleanText[index] ||
+                span.textContent;
+                
+                span.classList.remove(
+                  'scramble-char'
+                );
+              } else {
+                span.textContent =
+                chars[
+                  Math.floor(
+                    Math.random() *
+                    chars.length
+                  )
+                ];
+                
+                span.classList.add(
+                  'scramble-char'
+                );
+              }
+            }
+          );
+          
+          if (
+            iteration >=
+            cleanText.length
+          ) {
+            clearInterval(
+              interval
+            );
+            
+            letters.forEach(
+              (span, index) => {
+                span.textContent =
+                cleanText[index] ||
+                '';
+                
+                span.classList.remove(
+                  'scramble-char'
+                );
+              }
+            );
+          }
+          
+          iteration += 1 / 4;
+        }, 28);
+      }
+    );
   };
   
   // --- View Work button interaction ---
   const initViewWorkButton = () => {
-    const btn = document.getElementById('view-work-btn');
-    if (!btn) return;
+    const btn =
+    document.getElementById(
+      'view-work-btn'
+    );
+    
+    if (!btn) {
+      return;
+    }
     
     let isAnimating = false;
     
     const resetButton = () => {
-      btn.classList.remove('is-pressed', 'is-filled', 'is-arrow-visible');
+      btn.classList.remove(
+        'is-pressed',
+        'is-filled',
+        'is-arrow-visible'
+      );
+      
       isAnimating = false;
     };
     
     const handlePressStart = () => {
-      if (isAnimating) return;
-      btn.classList.add('is-pressed');
+      if (isAnimating) {
+        return;
+      }
+      
+      btn.classList.add(
+        'is-pressed'
+      );
     };
     
     const handlePressEnd = (e) => {
-      if (isAnimating) return;
+      if (isAnimating) {
+        return;
+      }
+      
       e.preventDefault();
+      
       isAnimating = true;
       
-      // release scale but keep filled
-      btn.classList.remove('is-pressed');
-      btn.classList.add('is-filled');
+      btn.classList.remove(
+        'is-pressed'
+      );
       
-      // show down arrow
+      btn.classList.add(
+        'is-filled'
+      );
+      
       requestAnimationFrame(() => {
-        btn.classList.add('is-arrow-visible');
+        btn.classList.add(
+          'is-arrow-visible'
+        );
       });
       
-      // small delay so press + arrow feel complete, then scroll
       setTimeout(() => {
-        const workSection = document.getElementById('work');
+        const workSection =
+        document.getElementById(
+          'work'
+        );
+        
         if (workSection) {
-          workSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          workSection.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
         }
         
-        // return to default after scroll has time to start
-        setTimeout(resetButton, 700);
+        setTimeout(
+          resetButton,
+          700
+        );
+        
       }, 220);
     };
     
-    // pointer events cover mouse + touch cleanly
-    btn.addEventListener('pointerdown', handlePressStart);
-    btn.addEventListener('pointerup', handlePressEnd);
-    btn.addEventListener('pointerleave', () => {
-      if (!isAnimating) {
-        btn.classList.remove('is-pressed');
-      }
-    });
+    btn.addEventListener(
+      'pointerdown',
+      handlePressStart
+    );
     
-    // keyboard support
-    btn.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        handlePressStart();
-        handlePressEnd(e);
+    btn.addEventListener(
+      'pointerup',
+      handlePressEnd
+    );
+    
+    btn.addEventListener(
+      'pointerleave',
+      () => {
+        if (!isAnimating) {
+          btn.classList.remove(
+            'is-pressed'
+          );
+        }
       }
-    });
+    );
+    
+    btn.addEventListener(
+      'keydown',
+      (e) => {
+        if (
+          e.key === 'Enter' ||
+          e.key === ' '
+        ) {
+          e.preventDefault();
+          
+          handlePressStart();
+          handlePressEnd(e);
+        }
+      }
+    );
   };
   
   // ==========================================
-  //   ABOUT TECH STACK ANIMATION SCRIPT
+  // ABOUT TECH STACK ANIMATION SCRIPT
   // ==========================================
+  
   const initTechStackAnimation = () => {
-    const items = document.querySelectorAll('.stack-item');
-    if (!items.length) return;
+    const items =
+    document.querySelectorAll(
+      '.stack-item'
+    );
     
-    const list = items[0].parentElement;
-    list.style.position = 'relative'; 
-    const track = document.createElement('div');
-    track.className = 'stack-rail-track';
-    const dot = document.createElement('div');
-    dot.className = 'stack-rail-dot';
+    if (!items.length) {
+      return;
+    }
+    
+    const list =
+    items[0].parentElement;
+    
+    list.style.position =
+    'relative';
+    
+    const track =
+    document.createElement(
+      'div'
+    );
+    
+    track.className =
+    'stack-rail-track';
+    
+    const dot =
+    document.createElement(
+      'div'
+    );
+    
+    dot.className =
+    'stack-rail-dot';
+    
     list.appendChild(track);
     list.appendChild(dot);
     
     let current = 0;
     
     const positionDot = (index) => {
-      const item = items[index];
-      const listRect = list.getBoundingClientRect();
-      const itemRect = item.getBoundingClientRect();
-      const y = (itemRect.top - listRect.top) + (itemRect.height / 2) - (dot.offsetHeight / 2);
-      dot.style.transform = `translateY(${y}px)`;
+      const item =
+      items[index];
+      
+      const listRect =
+      list.getBoundingClientRect();
+      
+      const itemRect =
+      item.getBoundingClientRect();
+      
+      const y =
+      (itemRect.top - listRect.top) +
+      (itemRect.height / 2) -
+      (dot.offsetHeight / 2);
+      
+      dot.style.transform =
+      `translateY(${y}px)`;
     };
     
     const activate = (index) => {
-      items.forEach(item => item.classList.remove('is-active'));
-      items[index].classList.add('is-active');
+      items.forEach(item =>
+        item.classList.remove(
+          'is-active'
+        )
+      );
+      
+      items[index].classList.add(
+        'is-active'
+      );
+      
       positionDot(index);
     };
     
     activate(current);
     
     setInterval(() => {
-      current = (current + 1) % items.length;
+      current =
+      (current + 1) %
+      items.length;
+      
       activate(current);
     }, 900);
   };
@@ -955,24 +2161,49 @@ document.addEventListener('DOMContentLoaded', () => {
   // ============================================
   // PLAYGROUND - DEBUG SQUASH
   // ============================================
+  
   const initPlayground = () => {
-    const screen = document.getElementById('bug-screen');
-    const counterEl = document.getElementById('squash-counter');
-    const consoleEl = document.getElementById('squash-console');
+    const screen =
+    document.getElementById(
+      'bug-screen'
+    );
     
-    if (!screen || !counterEl || !consoleEl) return;
+    const counterEl =
+    document.getElementById(
+      'squash-counter'
+    );
     
-    // Prevent double init
-    if (screen.dataset.initialized === 'true') return;
-    screen.dataset.initialized = 'true';
+    const consoleEl =
+    document.getElementById(
+      'squash-console'
+    );
+    
+    if (
+      !screen ||
+      !counterEl ||
+      !consoleEl
+    ) {
+      return;
+    }
+    
+    if (
+      screen.dataset.initialized ===
+      'true'
+    ) {
+      return;
+    }
+    
+    screen.dataset.initialized =
+    'true';
     
     const TOTAL_BUGS = 10;
+    
     let squashed = 0;
     let activeBugs = 0;
     let gameWon = false;
     let spawnInterval = null;
     
-    const bugs = []; // for movement
+    const bugs = [];
     
     const bugMessages = [
       'bug_001 squashed (TypeError resolved)',
@@ -987,192 +2218,461 @@ document.addEventListener('DOMContentLoaded', () => {
       'bug_010 squashed (event listener cleaned)'
     ];
     
-    const addConsoleLine = (text, type = '') => {
-      const line = document.createElement('div');
-      line.className = `console-line ${type}`;
-      line.textContent = (type === 'success' || type === 'win') ? `✓ ${text}` : text;
-      consoleEl.appendChild(line);
-      consoleEl.scrollTop = consoleEl.scrollHeight;
+    const addConsoleLine = (
+      text,
+      type = ''
+    ) => {
+      const line =
+      document.createElement(
+        'div'
+      );
+      
+      line.className =
+      `console-line ${type}`;
+      
+      line.textContent =
+      (
+        type === 'success' ||
+        type === 'win'
+      )
+      ? `✓ ${text}`
+      : text;
+      
+      consoleEl.appendChild(
+        line
+      );
+      
+      consoleEl.scrollTop =
+      consoleEl.scrollHeight;
     };
     
     const spawnBug = () => {
-      if (gameWon || activeBugs >= 7 || squashed >= TOTAL_BUGS) return;
+      if (
+        gameWon ||
+        activeBugs >= 7 ||
+        squashed >= TOTAL_BUGS
+      ) {
+        return;
+      }
       
-      const bug = document.createElement('div');
-      bug.className = 'bug';
+      const bug =
+      document.createElement(
+        'div'
+      );
       
-      const maxX = screen.clientWidth - 48;
-      const maxY = screen.clientHeight - 48;
+      bug.className =
+      'bug';
       
-      let x = 20 + Math.random() * Math.max(maxX - 20, 10);
-      let y = 20 + Math.random() * Math.max(maxY - 20, 10);
+      const maxX =
+      screen.clientWidth - 48;
       
-      // random velocity
-      let vx = (Math.random() - 0.5) * 1.6;
-      let vy = (Math.random() - 0.5) * 1.6;
+      const maxY =
+      screen.clientHeight - 48;
       
-      bug.style.left = `${x}px`;
-      bug.style.top = `${y}px`;
-      bug.style.opacity = '0';
-      bug.style.transform = 'scale(0.4)';
+      let x =
+      20 +
+      Math.random() *
+      Math.max(
+        maxX - 20,
+        10
+      );
+      
+      let y =
+      20 +
+      Math.random() *
+      Math.max(
+        maxY - 20,
+        10
+      );
+      
+      let vx =
+      (Math.random() - 0.5) *
+      1.6;
+      
+      let vy =
+      (Math.random() - 0.5) *
+      1.6;
+      
+      bug.style.left =
+      `${x}px`;
+      
+      bug.style.top =
+      `${y}px`;
+      
+      bug.style.opacity =
+      '0';
+      
+      bug.style.transform =
+      'scale(0.4)';
       
       requestAnimationFrame(() => {
-        bug.style.transition = 'opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)';
-        bug.style.opacity = '1';
-        bug.style.transform = 'scale(1)';
+        bug.style.transition =
+        'opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)';
+        
+        bug.style.opacity =
+        '1';
+        
+        bug.style.transform =
+        'scale(1)';
       });
       
-      const bugData = { el: bug, x, y, vx, vy, alive: true };
+      const bugData = {
+        el: bug,
+        x,
+        y,
+        vx,
+        vy,
+        alive: true
+      };
+      
       bugs.push(bugData);
       
-      bug.addEventListener('click', () => {
-        if (!bugData.alive || gameWon) return;
-        
-        bugData.alive = false;
-        bug.classList.add('is-squashed');
-        activeBugs--;
-        squashed++;
-        
-        counterEl.textContent = `squashed: ${squashed} / ${TOTAL_BUGS}`;
-        
-        const msg = bugMessages[squashed - 1] || `bug_${String(squashed).padStart(3, '0')} squashed`;
-        addConsoleLine(msg, 'success');
-        
-        setTimeout(() => {
-          if (bug.parentNode) bug.remove();
-          const idx = bugs.indexOf(bugData);
-          if (idx > -1) bugs.splice(idx, 1);
-        }, 400);
-        
-        if (squashed >= TOTAL_BUGS) {
-          triggerWin();
+      bug.addEventListener(
+        'click',
+        () => {
+          if (
+            !bugData.alive ||
+            gameWon
+          ) {
+            return;
+          }
+          
+          bugData.alive = false;
+          
+          bug.classList.add(
+            'is-squashed'
+          );
+          
+          activeBugs--;
+          squashed++;
+          
+          counterEl.textContent =
+          `squashed: ${squashed} / ${TOTAL_BUGS}`;
+          
+          const msg =
+          bugMessages[
+            squashed - 1
+          ] ||
+          `bug_${String(
+            squashed
+          ).padStart(
+            3,
+            '0'
+          )} squashed`;
+          
+          addConsoleLine(
+            msg,
+            'success'
+          );
+          
+          setTimeout(() => {
+            if (
+              bug.parentNode
+            ) {
+              bug.remove();
+            }
+            
+            const idx =
+            bugs.indexOf(
+              bugData
+            );
+            
+            if (idx > -1) {
+              bugs.splice(
+                idx,
+                1
+              );
+            }
+            
+          }, 400);
+          
+          if (
+            squashed >=
+            TOTAL_BUGS
+          ) {
+            triggerWin();
+          }
         }
-      });
+      );
       
-      screen.appendChild(bug);
+      screen.appendChild(
+        bug
+      );
+      
       activeBugs++;
     };
     
-    // Movement loop
     const moveBugs = () => {
-      if (gameWon) return;
+      if (gameWon) {
+        return;
+      }
       
-      const maxX = screen.clientWidth - 48;
-      const maxY = screen.clientHeight - 48;
+      const maxX =
+      screen.clientWidth - 48;
+      
+      const maxY =
+      screen.clientHeight - 48;
       
       bugs.forEach(b => {
-        if (!b.alive) return;
+        if (!b.alive) {
+          return;
+        }
         
         b.x += b.vx;
         b.y += b.vy;
         
-        // bounce
-        if (b.x <= 8 || b.x >= maxX) b.vx *= -1;
-        if (b.y <= 8 || b.y >= maxY) b.vy *= -1;
+        if (
+          b.x <= 8 ||
+          b.x >= maxX
+        ) {
+          b.vx *= -1;
+        }
         
-        b.x = Math.max(8, Math.min(b.x, maxX));
-        b.y = Math.max(8, Math.min(b.y, maxY));
+        if (
+          b.y <= 8 ||
+          b.y >= maxY
+        ) {
+          b.vy *= -1;
+        }
         
-        b.el.style.left = `${b.x}px`;
-        b.el.style.top = `${b.y}px`;
+        b.x =
+        Math.max(
+          8,
+          Math.min(
+            b.x,
+            maxX
+          )
+        );
+        
+        b.y =
+        Math.max(
+          8,
+          Math.min(
+            b.y,
+            maxY
+          )
+        );
+        
+        b.el.style.left =
+        `${b.x}px`;
+        
+        b.el.style.top =
+        `${b.y}px`;
       });
       
-      requestAnimationFrame(moveBugs);
+      requestAnimationFrame(
+        moveBugs
+      );
     };
     
     const triggerWin = () => {
-      if (gameWon) return;
+      if (gameWon) {
+        return;
+      }
+      
       gameWon = true;
       
       if (spawnInterval) {
-        clearInterval(spawnInterval);
+        clearInterval(
+          spawnInterval
+        );
+        
         spawnInterval = null;
       }
       
-      // stop all bugs
-      bugs.forEach(b => b.alive = false);
+      bugs.forEach(b => {
+        b.alive = false;
+      });
       
-      screen.querySelectorAll('.bug').forEach(b => {
-        b.classList.add('is-squashed');
-        setTimeout(() => b.remove(), 300);
+      screen
+      .querySelectorAll(
+        '.bug'
+      )
+      .forEach(b => {
+        b.classList.add(
+          'is-squashed'
+        );
+        
+        setTimeout(
+          () => b.remove(),
+          300
+        );
       });
       
       setTimeout(() => {
-        screen.classList.add('win-state');
-        screen.innerHTML = `<div class="win-message">SYSTEM STABLE ✓</div>`;
-        addConsoleLine('ALL CLEAR — system stable', 'win');
+        screen.classList.add(
+          'win-state'
+        );
         
-        document.body.classList.add('matrix-mode');
-        startMatrixRain();
+        screen.innerHTML =
+        '<div class="win-message">SYSTEM STABLE ✓</div>';
+        
+        addConsoleLine(
+          'ALL CLEAR — system stable',
+          'win'
+        );
+        
+        toggleTheme();
+        
       }, 450);
     };
     
-    // Initial bugs
     setTimeout(() => {
       spawnBug();
-      setTimeout(spawnBug, 450);
-      setTimeout(spawnBug, 900);
+      
+      setTimeout(
+        spawnBug,
+        450
+      );
+      
+      setTimeout(
+        spawnBug,
+        900
+      );
+      
     }, 250);
     
-    // Continuous spawn
-    spawnInterval = setInterval(() => {
-      if (gameWon || squashed >= TOTAL_BUGS) {
-        clearInterval(spawnInterval);
+    spawnInterval =
+    setInterval(() => {
+      if (
+        gameWon ||
+        squashed >= TOTAL_BUGS
+      ) {
+        clearInterval(
+          spawnInterval
+        );
+        
         return;
       }
-      if (activeBugs < 6) spawnBug();
+      
+      if (activeBugs < 6) {
+        spawnBug();
+      }
+      
     }, 1300);
     
-    // Start movement
     moveBugs();
   };
   
   // --- Matrix Rain ---
   const startMatrixRain = () => {
-    if (document.getElementById('matrix-canvas')) return;
-    
-    const canvas = document.createElement('canvas');
+    if (
+      matrixRainActive ||
+      document.getElementById('matrix-canvas')
+    ) {
+      return;
+    }
+  
+    matrixRainActive = true;
+  
+    const canvas =
+      document.createElement('canvas');
+  
     canvas.id = 'matrix-canvas';
+  
     document.body.appendChild(canvas);
-    
-    const ctx = canvas.getContext('2d');
-    let width, height, columns, drops;
-    
-    const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF<>[]{}|/\\';
-    
+  
+    const ctx =
+      canvas.getContext('2d');
+  
+    let width;
+    let height;
+    let columns;
+    let drops;
+  
+    const chars =
+      'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF<>[]{}|/\\';
+  
     const resize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      columns = Math.floor(width / 18);
-      drops = Array(columns).fill(1);
+      width =
+        canvas.width =
+        window.innerWidth;
+  
+      height =
+        canvas.height =
+        window.innerHeight;
+  
+      columns =
+        Math.floor(width / 18);
+  
+      drops =
+        Array(columns).fill(1);
     };
-    
+  
     resize();
-    window.addEventListener('resize', resize);
-    
+  
+    const handleMatrixResize = () => {
+      if (matrixRainActive) {
+        resize();
+      }
+    };
+  
+    window.addEventListener(
+      'resize',
+      handleMatrixResize
+    );
+  
     const draw = () => {
-      ctx.fillStyle = 'rgba(12, 12, 11, 0.07)';
-      ctx.fillRect(0, 0, width, height);
-      
-      ctx.fillStyle = '#4ade80';
-      ctx.font = '14px monospace';
-      
-      for (let i = 0; i < drops.length; i++) {
-        const text = chars[Math.floor(Math.random() * chars.length)];
-        ctx.fillText(text, i * 18, drops[i] * 18);
-        
-        if (drops[i] * 18 > height && Math.random() > 0.975) {
+      if (!matrixRainActive) {
+        window.removeEventListener(
+          'resize',
+          handleMatrixResize
+        );
+  
+        return;
+      }
+  
+      ctx.fillStyle =
+        'rgba(12, 12, 11, 0.07)';
+  
+      ctx.fillRect(
+        0,
+        0,
+        width,
+        height
+      );
+  
+      ctx.fillStyle =
+        '#4ade80';
+  
+      ctx.font =
+        '14px monospace';
+  
+      for (
+        let i = 0;
+        i < drops.length;
+        i++
+      ) {
+        const text =
+          chars[
+            Math.floor(
+              Math.random() *
+              chars.length
+            )
+          ];
+  
+        ctx.fillText(
+          text,
+          i * 18,
+          drops[i] * 18
+        );
+  
+        if (
+          drops[i] * 18 > height &&
+          Math.random() > 0.975
+        ) {
           drops[i] = 0;
         }
+  
         drops[i]++;
       }
-      
-      requestAnimationFrame(draw);
+  
+      matrixAnimationFrame =
+        requestAnimationFrame(draw);
     };
-    
+  
     draw();
-    
-    // Smooth fade in
+  
     requestAnimationFrame(() => {
       canvas.style.opacity = '0.18';
     });
@@ -1180,65 +2680,167 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // --- init all ---
   renderNav();
+  initThemeToggle();
+  
   renderHero();
   renderTools();
-  renderServices();   
+  renderServices();
   renderWork();
   initPlayground();
   renderAbout();
   renderContact();
   initCopyEmail();
-  renderFooter(); 
+  renderFooter();
   initScrollReveal();
   initScrambleEffect();
   initTechStackAnimation();
   
   setTimeout(runAssemblySequence, 120);
   
+  
+  // ============================================
+  // RESPONSIVE HERO TOOLS + WIREFRAME
+  // ============================================
+  
+  let heroResizeTimer = null;
+  
+  window.addEventListener('resize', () => {
+    
+    clearTimeout(heroResizeTimer);
+    
+    heroResizeTimer = setTimeout(() => {
+      
+      const svg = document.getElementById('wireframe');
+      
+      renderTools();
+      
+      const tools = document.querySelectorAll('.tool-item');
+      
+      tools.forEach((tool) => {
+        tool.classList.add('is-assembled');
+        tool.classList.add('is-orbiting');
+      });
+      
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          
+          if (svg && tools.length) {
+            drawWireframe(tools, svg);
+          }
+          
+        });
+      });
+      
+    }, 120);
+    
+  });
+  
+  
   // Redraw wireframe when returning near the top
   let wireframeRedrawTimeout;
-  window.addEventListener('scroll', () => {
-    if (window.scrollY < 120) {
-      clearTimeout(wireframeRedrawTimeout);
-      wireframeRedrawTimeout = setTimeout(() => {
-        const tools = document.querySelectorAll('.tool-item');
-        const svg = document.getElementById('wireframe');
-        if (tools.length && svg) {
-          drawWireframe(tools, svg);
-        }
-      }, 80);
+  
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (
+        window.scrollY < 120
+      ) {
+        clearTimeout(
+          wireframeRedrawTimeout
+        );
+        
+        wireframeRedrawTimeout =
+        setTimeout(() => {
+          const tools =
+          document.querySelectorAll(
+            '.tool-item'
+          );
+          
+          const svg =
+          document.getElementById(
+            'wireframe'
+          );
+          
+          if (
+            tools.length &&
+            svg
+          ) {
+            drawWireframe(
+              tools,
+              svg
+            );
+          }
+          
+        }, 80);
+      }
+    },
+    {
+      passive: true
     }
-  }, { passive: true });
+  );
   
   // --- Hide / show nav on scroll direction ---
-  const nav = document.getElementById('nav');
-  let lastScrollY = window.scrollY;
-  let ticking = false;
+  const nav =
+  document.getElementById(
+    'nav'
+  );
+  
+  let lastScrollY =
+  window.scrollY;
+  
+  let ticking =
+  false;
   
   const updateNavVisibility = () => {
-    const currentScrollY = window.scrollY;
+    const currentScrollY =
+    window.scrollY;
     
-    // Always show when near top
-    if (currentScrollY < 80) {
-      nav.classList.remove('is-hidden');
-    } else if (currentScrollY > lastScrollY + 4) {
-      // scrolling down
-      nav.classList.add('is-hidden');
-    } else if (currentScrollY < lastScrollY - 4) {
-      // scrolling up
-      nav.classList.remove('is-hidden');
+    if (
+      currentScrollY < 80
+    ) {
+      nav.classList.remove(
+        'is-hidden'
+      );
+      
+    } else if (
+      currentScrollY >
+      lastScrollY + 4
+    ) {
+      nav.classList.add(
+        'is-hidden'
+      );
+      
+    } else if (
+      currentScrollY <
+      lastScrollY - 4
+    ) {
+      nav.classList.remove(
+        'is-hidden'
+      );
     }
     
-    lastScrollY = currentScrollY;
-    ticking = false;
+    lastScrollY =
+    currentScrollY;
+    
+    ticking =
+    false;
   };
   
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      window.requestAnimationFrame(updateNavVisibility);
-      ticking = true;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(
+          updateNavVisibility
+        );
+        
+        ticking = true;
+      }
+    },
+    {
+      passive: true
     }
-  }, { passive: true });
+  );
   
   // ============================================
   // MOUSE PARALLAX + MAGNETIC + ORBIT ENGINE
@@ -1249,102 +2851,239 @@ document.addEventListener('DOMContentLoaded', () => {
     y: window.innerHeight / 2
   };
   
-  window.addEventListener('mousemove', (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-  });
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    }
+  );
   
   let orbitTime = 0;
   
   function animateParallax() {
-    const tools = document.querySelectorAll('.tool-item');
-    const toolsContainer = document.querySelector('.tools-container');
-    const scrollY = window.scrollY;
+    const tools =
+    document.querySelectorAll(
+      '.tool-item'
+    );
     
-    // Scroll effects (existing + slightly stronger dissolve)
-    const blurAmount = Math.min(scrollY / 90, 14);
-    const opacityAmount = Math.max(1 - scrollY / 750, 0);
-    const scrollFollowY = scrollY * 0.28;
+    const toolsContainer =
+    document.querySelector(
+      '.tools-container'
+    );
+    
+    const scrollY =
+    window.scrollY;
+    
+    const blurAmount =
+    Math.min(
+      scrollY / 90,
+      14
+    );
+    
+    const opacityAmount =
+    Math.max(
+      1 - scrollY / 750,
+      0
+    );
+    
+    const scrollFollowY =
+    scrollY * 0.28;
     
     if (toolsContainer) {
-      toolsContainer.style.transform = `translateY(${scrollFollowY}px)`;
-      toolsContainer.style.filter = `blur(${blurAmount}px)`;
-      toolsContainer.style.opacity = opacityAmount;
+      toolsContainer.style.transform =
+      `translateY(${scrollFollowY}px)`;
+      
+      toolsContainer.style.filter =
+      `blur(${blurAmount}px)`;
+      
+      toolsContainer.style.opacity =
+      opacityAmount;
     }
     
-    // Soft orbit (only after assembly)
     orbitTime += 0.008;
-    const assemblyDone = document.body.classList.contains('assembly-complete');
     
-    tools.forEach((tool, index) => {
-      const strength = (index + 1) * 0.18;
-      const moveX = (mouse.x - window.innerWidth / 2) * 0.012 * strength;
-      const moveY = (mouse.y - window.innerHeight / 2) * 0.012 * strength;
-      
-      const currentX = parseFloat(tool.dataset.px || 0);
-      const currentY = parseFloat(tool.dataset.py || 0);
-      const smoothness = 0.06 + (index * 0.006);
-      
-      const nextX = currentX + (moveX - currentX) * smoothness;
-      const nextY = currentY + (moveY - currentY) * smoothness;
-      
-      tool.dataset.px = nextX;
-      tool.dataset.py = nextY;
-      
-      tool.style.setProperty('--parallax-x', `${nextX}px`);
-      tool.style.setProperty('--parallax-y', `${nextY}px`);
-      
-      // Very subtle orbital drift once assembled
-      if (assemblyDone) {
-        const radius = 4 + (index % 4) * 1.8;
-        const speed = 0.35 + (index * 0.04);
-        const ox = Math.sin(orbitTime * speed + index) * radius;
-        const oy = Math.cos(orbitTime * speed * 0.85 + index * 1.3) * radius * 0.7;
-        tool.style.setProperty('--orbit-x', `${ox}px`);
-        tool.style.setProperty('--orbit-y', `${oy}px`);
+    const assemblyDone =
+    document.body.classList.contains(
+      'assembly-complete'
+    );
+    
+    tools.forEach(
+      (tool, index) => {
+        const strength =
+        (index + 1) *
+        0.18;
+        
+        const moveX =
+        (
+          mouse.x -
+          window.innerWidth / 2
+        ) *
+        0.012 *
+        strength;
+        
+        const moveY =
+        (
+          mouse.y -
+          window.innerHeight / 2
+        ) *
+        0.012 *
+        strength;
+        
+        const currentX =
+        parseFloat(
+          tool.dataset.px ||
+          0
+        );
+        
+        const currentY =
+        parseFloat(
+          tool.dataset.py ||
+          0
+        );
+        
+        const smoothness =
+        0.06 +
+        (index * 0.006);
+        
+        const nextX =
+        currentX +
+        (
+          moveX -
+          currentX
+        ) *
+        smoothness;
+        
+        const nextY =
+        currentY +
+        (
+          moveY -
+          currentY
+        ) *
+        smoothness;
+        
+        tool.dataset.px =
+        nextX;
+        
+        tool.dataset.py =
+        nextY;
+        
+        tool.style.setProperty(
+          '--parallax-x',
+          `${nextX}px`
+        );
+        
+        tool.style.setProperty(
+          '--parallax-y',
+          `${nextY}px`
+        );
+        
+        if (assemblyDone) {
+          const radius =
+          4 +
+          (index % 4) *
+          1.8;
+          
+          const speed =
+          0.35 +
+          (index * 0.04);
+          
+          const ox =
+          Math.sin(
+            orbitTime *
+            speed +
+            index
+          ) *
+          radius;
+          
+          const oy =
+          Math.cos(
+            orbitTime *
+            speed *
+            0.85 +
+            index * 1.3
+          ) *
+          radius *
+          0.7;
+          
+          tool.style.setProperty(
+            '--orbit-x',
+            `${ox}px`
+          );
+          
+          tool.style.setProperty(
+            '--orbit-y',
+            `${oy}px`
+          );
+        }
       }
-    });
+    );
     
-    requestAnimationFrame(animateParallax);
+    requestAnimationFrame(
+      animateParallax
+    );
   }
   
   // ============================================
   // HERO SCROLL FADE
   // ============================================
   
-  const hero = document.querySelector(".hero");
+  const hero =
+  document.querySelector(
+    '.hero'
+  );
   
-  const heroTitle = document.querySelector(".hero-title");
+  const heroTitle =
+  document.querySelector(
+    '.hero-title'
+  );
   
-  const heroSubtitle = document.querySelector(".hero-subtitle");
+  const heroSubtitle =
+  document.querySelector(
+    '.hero-subtitle'
+  );
   
-  const heroLine = document.querySelector(".hero-scroll-line");
+  const heroLine =
+  document.querySelector(
+    '.hero-scroll-line'
+  );
   
   function animateHeroScroll() {
+    const rect =
+    hero.getBoundingClientRect();
     
-    const rect = hero.getBoundingClientRect();
-    
-    const progress = Math.min(
-      Math.max(-rect.top / rect.height, 0),
+    const progress =
+    Math.min(
+      Math.max(
+        -rect.top /
+        rect.height,
+        0
+      ),
       1
     );
     
-    const opacity = 1 - (progress * 1.6);
+    const opacity =
+    1 -
+    (progress * 1.6);
     
-    heroTitle.style.opacity = opacity;
+    heroTitle.style.opacity =
+    opacity;
     
-    heroSubtitle.style.opacity = opacity;
+    heroSubtitle.style.opacity =
+    opacity;
     
     if (heroLine) {
+      heroLine.style.opacity =
+      0.28 *
+      opacity;
       
-      heroLine.style.opacity = 0.28 * opacity;
-      
-      heroLine.style.width = `${56 * opacity}px`;
-      
+      heroLine.style.width =
+      `${56 * opacity}px`;
     }
     
-    requestAnimationFrame(animateHeroScroll);
-    
+    requestAnimationFrame(
+      animateHeroScroll
+    );
   }
   
   // ============================================
@@ -1353,200 +3092,186 @@ document.addEventListener('DOMContentLoaded', () => {
   
   function animateServiceGlyph() {
     
-    // ------------------------
     // Box 1
-    // ------------------------
-    
-    const codeGlyph = document.querySelector(".glyph-code");
+    const codeGlyph =
+    document.querySelector(
+      '.glyph-code'
+    );
     
     if (codeGlyph) {
-      
       const frames = [
-        
-        ".",
-        "..",
-        "...",
-        "<",
-        "<|",
-        "</",
-        "</>"
-        
+        '.',
+        '..',
+        '...',
+        '<',
+        '<|',
+        '</',
+        '</>'
       ];
       
       let frame = 0;
       
       function playCode() {
+        codeGlyph.textContent =
+        frames[frame];
         
-        codeGlyph.textContent = frames[frame];
-        
-        if (frame < frames.length - 1) {
-          
+        if (
+          frame <
+          frames.length - 1
+        ) {
           frame++;
           
-          setTimeout(playCode, 300);
-          
+          setTimeout(
+            playCode,
+            300
+          );
         } else {
-          
           frame = 0;
           
-          setTimeout(playCode, 3000);
-          
+          setTimeout(
+            playCode,
+            3000
+          );
         }
-        
       }
       
       playCode();
-      
     }
     
-    // ------------------------
     // Box 2
-    // ------------------------
-    
-    const networkGlyph = document.querySelector(".glyph-network");
+    const networkGlyph =
+    document.querySelector(
+      '.glyph-network'
+    );
     
     if (networkGlyph) {
-      
       const frames = [
-        
-        `●────●`,
-        
-        `●═───●`,
-        
-        `●─═──●`,
-        
-        `●──═─●`,
-        
-        `●───═●`,
-        
-        `●────●`
-        
+        '●────●',
+        '●═───●',
+        '●─═──●',
+        '●──═─●',
+        '●───═●',
+        '●────●'
       ];
       
       let frame = 0;
       
       function playNetwork() {
+        networkGlyph.textContent =
+        frames[frame];
         
-        networkGlyph.textContent = frames[frame];
-        
-        if (frame < frames.length - 1) {
-          
+        if (
+          frame <
+          frames.length - 1
+        ) {
           frame++;
           
-          setTimeout(playNetwork, 300);
-          
+          setTimeout(
+            playNetwork,
+            300
+          );
         } else {
-          
           frame = 0;
           
-          setTimeout(playNetwork, 3000);
-          
+          setTimeout(
+            playNetwork,
+            3000
+          );
         }
-        
       }
       
       playNetwork();
-      
     }
     
-    // ------------------------
     // Box 3
-    // ------------------------
-    
-    const uiGlyph = document.querySelector(".glyph-ui");
+    const uiGlyph =
+    document.querySelector(
+      '.glyph-ui'
+    );
     
     if (uiGlyph) {
-      
       const frames = [
-        
-        `□`,
-        
-        `◱`,
-        
-        `◰`,
-        
-        `▣`
-        
+        '□',
+        '◱',
+        '◰',
+        '▣'
       ];
       
       let frame = 0;
       
       function playUI() {
+        uiGlyph.textContent =
+        frames[frame];
         
-        uiGlyph.textContent = frames[frame];
-        
-        if (frame < frames.length - 1) {
-          
+        if (
+          frame <
+          frames.length - 1
+        ) {
           frame++;
           
-          setTimeout(playUI, 300);
-          
+          setTimeout(
+            playUI,
+            300
+          );
         } else {
-          
           frame = 0;
           
-          setTimeout(playUI, 3000);
-          
+          setTimeout(
+            playUI,
+            3000
+          );
         }
-        
       }
       
       playUI();
-      
     }
     
-    // ------------------------
     // Box 4
-    // ------------------------
-    
-    const stackGlyph = document.querySelector(".glyph-stack");
+    const stackGlyph =
+    document.querySelector(
+      '.glyph-stack'
+    );
     
     if (stackGlyph) {
-      
       const frames = [
-        
-        `•`,
-        
-        `+`,
-        
-        `×`,
-        
-        `✦`
-        
+        '•',
+        '+',
+        '×',
+        '✦'
       ];
       
       let frame = 0;
       
       function playStack() {
+        stackGlyph.textContent =
+        frames[frame];
         
-        stackGlyph.textContent = frames[frame];
-        
-        if (frame < frames.length - 1) {
-          
+        if (
+          frame <
+          frames.length - 1
+        ) {
           frame++;
           
-          setTimeout(playStack, 300);
-          
+          setTimeout(
+            playStack,
+            300
+          );
         } else {
-          
           frame = 0;
           
-          setTimeout(playStack, 3000);
-          
+          setTimeout(
+            playStack,
+            3000
+          );
         }
-        
       }
       
       playStack();
-      
     }
-    
   }
   
   animateHeroScroll();
-  
   animateServiceGlyph();
-  
   animateParallax();
   
 });
@@ -1555,59 +3280,99 @@ document.addEventListener('DOMContentLoaded', () => {
 // CONTACT FORM (FORMSPREE AJAX)
 // ============================================
 
-document.addEventListener("submit", async (e) => {
-  
-  if (e.target.id !== "contact-form") return;
-  
-  e.preventDefault();
-  
-  const form = e.target;
-  const button = document.getElementById("contact-submit");
-  const status = document.getElementById("contact-status");
-  
-  const originalText = button.textContent;
-  
-  button.disabled = true;
-  button.textContent = "SENDING...";
-  status.textContent = "";
-  
-  try {
+document.addEventListener(
+  'submit',
+  async (e) => {
     
-    const response = await fetch(form.action, {
-      
-      method: "POST",
-      
-      body: new FormData(form),
-      
-      headers: {
-        Accept: "application/json"
-      }
-      
-    });
-    
-    if (response.ok) {
-      form.reset();
-      
-      button.textContent = "SENT ✓";
-      button.classList.add("is-success");
-      
-      status.textContent = "Project inquiry sent successfully. I'll get back to you within 24 hours.";
-      
-      setTimeout(() => {
-        button.textContent = originalText;
-        button.classList.remove("is-success");
-        status.textContent = "";
-        button.disabled = false;
-      }, 5000);
+    if (
+      e.target.id !==
+      'contact-form'
+    ) {
+      return;
     }
     
-  } catch {
+    e.preventDefault();
     
-    button.textContent = originalText;
+    const form =
+    e.target;
+    
+    const button =
+    document.getElementById(
+      'contact-submit'
+    );
+    
+    const status =
+    document.getElementById(
+      'contact-status'
+    );
+    
+    const originalText =
+    button.textContent;
+    
+    button.disabled =
+    true;
+    
+    button.textContent =
+    'SENDING...';
     
     status.textContent =
-    "Unable to send your inquiry. Please try again.";
+    '';
     
+    try {
+      const response =
+      await fetch(
+        form.action,
+        {
+          method: 'POST',
+          
+          body:
+          new FormData(
+            form
+          ),
+          
+          headers: {
+            Accept:
+            'application/json'
+          }
+        }
+      );
+      
+      if (response.ok) {
+        form.reset();
+        
+        button.textContent =
+        'SENT ✓';
+        
+        button.classList.add(
+          'is-success'
+        );
+        
+        status.textContent =
+        "Project inquiry sent successfully. I'll get back to you within 24 hours.";
+        
+        setTimeout(() => {
+          button.textContent =
+          originalText;
+          
+          button.classList.remove(
+            'is-success'
+          );
+          
+          status.textContent =
+          '';
+          
+          button.disabled =
+          false;
+          
+        }, 5000);
+      }
+      
+    } catch {
+      button.textContent =
+      originalText;
+      
+      status.textContent =
+      'Unable to send your inquiry. Please try again.';
+    }
   }
-  
-});
+);
