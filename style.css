@@ -504,24 +504,43 @@ img {
   
   background-color: var(--bg);
   
+  /* Slide-in: odd boxes from left, even from right.
+     Works for both 2x2 (desktop) and 1-column (mobile). */
   opacity: 0;
-  transform: translateY(80px) rotateX(15deg) rotateY(-5deg) scale(0.9);
-  transform-origin: center bottom;
-  transition: opacity 0.8s ease, 
-  transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+  transform: translateX(-60px);
+  transition: opacity 0.7s ease,
+  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
   border-color 0.3s ease,
   box-shadow 0.3s ease;
 }
 
-.service-item.is-visible {
+.service-item:nth-child(even) {
+  transform: translateX(60px);
+}
+
+.service-item.is-visible,
+.service-item:nth-child(even).is-visible {
   opacity: 1;
-  transform: translateY(0) rotateX(0) rotateY(0) scale(1);
+  transform: translateX(0);
+}
+
+/* Prevent horizontal scrollbar while boxes are offset */
+.services {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-item,
+  .service-item:nth-child(even) {
+    transform: none;
+    transition: opacity 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
 }
 
 .service-item:hover {
   border-color: var(--text);
   
-  transform: translateY(0) rotateX(0) rotateY(0) scale(1);
+  transform: translateX(0);
   
   box-shadow:
   0 8px 20px -12px rgba(0, 0, 0, 0.10);
@@ -2586,6 +2605,50 @@ body.matrix-mode .contact-form textarea:focus {
   pointer-events: none;
 }
 
+.chatbot-dismiss {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.chatbot-dismiss::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.chatbot-btn.show-dismiss .chatbot-dismiss {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chatbot-btn:hover .chatbot-dismiss,
+  .chatbot-dismiss:focus-visible {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+}
+
 /* --- Chat Head Pulse --- */
 
 .chatbot-btn {
@@ -2882,4 +2945,17 @@ body.matrix-mode .contact-form textarea:focus {
   .chatbot-messenger-link {
     background: rgba(26, 25, 22, 0.06);
   }
+}
+
+.chatbot-btn,
+.chatbot-dismiss {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.chatbot-btn:focus,
+.chatbot-dismiss:focus:not(:focus-visible) {
+  outline: none;
 }

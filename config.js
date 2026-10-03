@@ -139,19 +139,7 @@ const config = {
   
   // --- PROJECTS ---
   projects: [
-    
-    {
-      title: "ARCHWAY AGENCY",
-      category: "Archway International and Marketing Services Inc",
-      year: "2026",
-      image: "assets/images/projects/archway.PNG",
-      imageHover: "assets/images/projects/archway2.PNG",
-      description: "Agency with Google Sheets/Apps Script for editing Job Listings",
-      link: "https://archwayintl.com.ph/",
-      status: "live",
-      badge: ""
-    },
-    
+
     {
       title: "E-COMMERCE PLATFORM",
       category: "ULTI REPS",
@@ -160,6 +148,18 @@ const config = {
       imageHover: "assets/images/projects/back5.PNG",
       description: "E-commerce with Google Sheets/Apps Script stock & reservation management, Cloudflare Captcha, and manual payment tracking.",
       link: "https://ultirepsph.com/",
+      status: "live",
+      badge: ""
+    },
+
+    {
+      title: "ARCHWAY AGENCY",
+      category: "Archway International and Marketing Services Inc",
+      year: "2026",
+      image: "assets/images/projects/archway.PNG",
+      imageHover: "assets/images/projects/archway2.PNG",
+      description: "Agency with Google Sheets/Apps Script for editing Job Listings",
+      link: "https://archwayintl.com.ph/",
       status: "live",
       badge: ""
     },
@@ -189,6 +189,30 @@ const config = {
     },
 
     {
+      title: "PICKLE BALL",
+      category: "Web Application",
+      year: "2026",
+      image: "assets/images/projects/pickleball.jpg",
+      imageHover: "assets/images/projects/pickleback.PNG",
+      description: "Pickleball Custom Sytem with Open queue play",
+      link: "https://jp-pickleball-demo.netlify.app/",
+      status: "live",
+      badge: "demo"
+    },
+
+    {
+      title: "SHOPIFY CUSTOM SITE",
+      category: "Web Application",
+      year: "2026",
+      image: "assets/images/projects/shopify.PNG",
+      imageHover: "assets/images/projects/back6.PNG",
+      description: "Custom Shopify storefront with tailored theme, checkout, and payment integration.",
+      link: "",
+      status: "pending",
+      badge: "demo"
+    },
+
+    {
       title: "TATTOO SHOP",
       category: "Web Application",
       year: "2026",
@@ -209,18 +233,6 @@ const config = {
       description: "Simple POS with sales, discounts, inventory tracking & database sync.",
       link: "https://pos-sample-jparaiso.netlify.app/",
       status: "live",
-      badge: "demo"
-    },
-    
-    {
-      title: "SHOPIFY CUSTOM SITE",
-      category: "Web Application",
-      year: "2026",
-      image: "assets/images/projects/shopify.PNG",
-      imageHover: "assets/images/projects/back6.PNG",
-      description: "Custom Shopify storefront with tailored theme, checkout, and payment integration.",
-      link: "",
-      status: "pending",
       badge: "demo"
     }
 

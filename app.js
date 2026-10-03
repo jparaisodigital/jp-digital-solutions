@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const WEBHOOK_URL = 'https://hook.eu1.make.com/3dd6boaspbizge9nppmg3ov5j42baojg';
     const MESSENGER_URL = 'https://m.me/jommel.paraisotumbokon';
     const MAX_BOT_REPLIES = 5;
-    
+    const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
     let botReplyCount = 0;
     let handoffShown = false;
     
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
       windowEl.classList.add('is-open');
       btn.classList.add('is-open');
       
-      if (!handoffShown) {
+      if (!handoffShown && !isTouchDevice) {
         input.focus();
       }
     };
@@ -58,96 +58,118 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
     
-    // Draggable chat head
-    let isDragging = false;
-    let hasDragged = false;
-    let startX = 0;
-    let startY = 0;
-    let startLeft = 0;
-    let startTop = 0;
-    
-    const dragThreshold = 5;
-    
-    const startDrag = (e) => {
-      if (btn.classList.contains('is-open')) return;
-      
-      const point = e.touches ? e.touches[0] : e;
-      const rect = btn.getBoundingClientRect();
-      
-      isDragging = true;
-      hasDragged = false;
-      
-      startX = point.clientX;
-      startY = point.clientY;
-      startLeft = rect.left;
-      startTop = rect.top;
-      
-      btn.style.left = `${rect.left}px`;
-      btn.style.top = `${rect.top}px`;
-      btn.style.right = 'auto';
-      btn.style.bottom = 'auto';
-      
-      btn.classList.add('is-dragging');
-    };
-    
-    const drag = (e) => {
-      if (!isDragging) return;
-      
-      const point = e.touches ? e.touches[0] : e;
-      const deltaX = point.clientX - startX;
-      const deltaY = point.clientY - startY;
-      
-      if (
-        Math.abs(deltaX) > dragThreshold ||
-        Math.abs(deltaY) > dragThreshold
-      ) {
-        hasDragged = true;
-      }
-      
-      if (!hasDragged) return;
-      
-      if (e.cancelable) {
-        e.preventDefault();
-      }
-      
-      const rect = btn.getBoundingClientRect();
-      const maxLeft = window.innerWidth - rect.width;
-      const maxTop = window.innerHeight - rect.height;
-      
-      const nextLeft = Math.min(
-        Math.max(0, startLeft + deltaX),
-        maxLeft
-      );
-      
-      const nextTop = Math.min(
-        Math.max(0, startTop + deltaY),
-        maxTop
-      );
-      
-      btn.style.left = `${nextLeft}px`;
-      btn.style.top = `${nextTop}px`;
-    };
-    
-    const endDrag = () => {
-      if (!isDragging) return;
-      
-      isDragging = false;
-      btn.classList.remove('is-dragging');
-      
-      if (hasDragged) {
-        setTimeout(() => {
+        // Draggable chat head
+        let isDragging = false;
+        let hasDragged = false;
+        let hideTimer;
+        let startX = 0;
+        let startY = 0;
+        let startLeft = 0;
+        let startTop = 0;
+        
+        const dragThreshold = 5;
+        
+        const startDrag = (e) => {
+          if (btn.classList.contains('is-open')) return;
+          
+          const point = e.touches ? e.touches[0] : e;
+          const rect = btn.getBoundingClientRect();
+          
+          isDragging = true;
           hasDragged = false;
-        }, 50);
-      }
+          
+          startX = point.clientX;
+          startY = point.clientY;
+          startLeft = rect.left;
+          startTop = rect.top;
+          
+          btn.style.left = `${rect.left}px`;
+          btn.style.top = `${rect.top}px`;
+          btn.style.right = 'auto';
+          btn.style.bottom = 'auto';
+          
+          btn.classList.add('is-dragging');
+        };
+        
+        const drag = (e) => {
+          if (!isDragging) return;
+          
+          const point = e.touches ? e.touches[0] : e;
+          const deltaX = point.clientX - startX;
+          const deltaY = point.clientY - startY;
+          
+          if (
+            Math.abs(deltaX) > dragThreshold ||
+            Math.abs(deltaY) > dragThreshold
+          ) {
+            hasDragged = true;
+          }
+          
+          if (!hasDragged) return;
+          
+          if (e.cancelable) {
+            e.preventDefault();
+          }
+          
+          const rect = btn.getBoundingClientRect();
+          const maxLeft = window.innerWidth - rect.width;
+          const maxTop = window.innerHeight - rect.height;
+          
+          const nextLeft = Math.min(
+            Math.max(0, startLeft + deltaX),
+            maxLeft
+          );
+          
+          const nextTop = Math.min(
+            Math.max(0, startTop + deltaY),
+            maxTop
+          );
+          
+          btn.style.left = `${nextLeft}px`;
+          btn.style.top = `${nextTop}px`;
+        };
+        
+        const endDrag = () => {
+          if (!isDragging) return;
+          
+          isDragging = false;
+          btn.classList.remove('is-dragging');
+          
+          if (hasDragged) {
+            setTimeout(() => {
+              hasDragged = false;
+            }, 50);
+          }
+        };
+        
+        btn.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', endDrag);
+        
+        btn.addEventListener('touchstart', startDrag, { passive: true });
+        document.addEventListener('touchmove', drag, { passive: false });
+        document.addEventListener('touchend', endDrag);
+        
+    const dismissBtn = document.getElementById('chatbot-dismiss');
+    
+    const showDismiss = () => {
+      btn.classList.add('show-dismiss');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        btn.classList.remove('show-dismiss');
+      }, 5000);
     };
     
-    btn.addEventListener('mousedown', startDrag);
-    document.addEventListener('mousemove', drag);
-    document.addEventListener('mouseup', endDrag);
-    
-    btn.addEventListener('touchstart', startDrag, { passive: true });
-    document.addEventListener('touchmove', drag, { passive: false });
-    document.addEventListener('touchend', endDrag);
+    if (dismissBtn) {
+      dismissBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+      dismissBtn.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+      
+      dismissBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearTimeout(hideTimer);
+        btn.classList.remove('is-visible', 'show-dismiss');
+      });
+    }
     
     btn.addEventListener('click', (e) => {
       if (hasDragged) {
@@ -155,6 +177,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       
+      if (isTouchDevice && !btn.classList.contains('show-dismiss')) {
+        showDismiss();
+        return;
+      }
+      
+      clearTimeout(hideTimer);
+      btn.classList.remove('show-dismiss');
       openChat();
     });
     
@@ -272,7 +301,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!handoffShown) {
         input.disabled = false;
         sendBtn.disabled = false;
-        input.focus();
+        if (!isTouchDevice) {
+          input.focus();
+        }
       }
     };
     
@@ -290,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   
   initChatbot();
-  
+
   // --- helper ---
   const createEl = (tag, className, text) => {
     const el = document.createElement(tag);
