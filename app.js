@@ -496,44 +496,55 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="nav-menu-divider"></div>
     
     <div class="nav-menu-socials">
-    
-      <a
-        href="https://github.com/jparaisodigital"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="GitHub"
-      >
-        <img
-          src="assets/images/socials/github.svg"
-          alt=""
-        >
-      </a>
-    
-      <a
-        href="https://www.instagram.com/jparaiso___/"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Instagram"
-      >
-        <img
-          src="assets/images/socials/instagram.svg"
-          alt=""
-        >
-      </a>
-    
-      <a
-        href="https://www.facebook.com/jommel.paraisotumbokon"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Facebook"
-      >
-        <img
-          src="assets/images/socials/facebook.svg"
-          alt=""
-        >
-      </a>
-    
-    </div>
+
+  <a
+    href="https://github.com/jparaisodigital"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="GitHub"
+  >
+    <img
+      src="assets/images/socials/github.svg"
+      alt=""
+    >
+  </a>
+
+  <a
+    href="https://www.instagram.com/jparaiso___/"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Instagram"
+  >
+    <img
+      src="assets/images/socials/instagram.svg"
+      alt=""
+    >
+  </a>
+
+  <a
+    href="https://www.facebook.com/jommel.paraisotumbokon"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Facebook"
+  >
+    <img
+      src="assets/images/socials/facebook.svg"
+      alt=""
+    >
+  </a>
+
+  <a
+    href="https://t.me/Jparaiso17"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Telegram"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.693-1.653-1.124-2.678-1.8-1.185-.781-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.831-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.141.12.098.153.23.169.331.016.1.036.33.02.51z"/>
+    </svg>
+  </a>
+
+</div>
     
   `;
     
@@ -1503,6 +1514,55 @@ document.addEventListener('DOMContentLoaded', () => {
       stackCol
     );
   };
+
+  // ============================================
+// STICKY CONTACT PANEL
+// ============================================
+
+const initContactPanel = () => {
+  const panel = document.getElementById('contact-panel');
+  const closeBtn = document.getElementById('contact-panel-close');
+  const playground = document.getElementById('playground');
+  
+  if (!panel || !closeBtn || !playground) return;
+  
+  let hasShown = false;
+  
+  const showPanel = () => {
+    if (hasShown) return;
+    hasShown = true;
+    
+    panel.classList.add('is-visible');
+    panel.setAttribute('aria-hidden', 'false');
+  };
+  
+  const hidePanel = () => {
+    panel.classList.remove('is-visible');
+    panel.setAttribute('aria-hidden', 'true');
+  };
+  
+  // Close button only
+  closeBtn.addEventListener('click', hidePanel);
+  
+  // Show when playground section enters view
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && !hasShown) {
+          setTimeout(showPanel, 400);
+        }
+      });
+    },
+    {
+      threshold: 0.35
+    }
+  );
+  
+  observer.observe(playground);
+};
+
+initContactPanel();
+
   
   // --- contact ---
   const renderContact = () => {
@@ -1549,44 +1609,55 @@ document.addEventListener('DOMContentLoaded', () => {
         </p>
     
         <div class="contact-socials">
-    
-          <a
-            href="https://github.com/jparaisodigital"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-          >
-            <img
-              src="assets/images/socials/github.svg"
-              alt="GitHub"
-            >
-          </a>
-    
-          <a
-            href="https://www.instagram.com/jparaiso___/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-          >
-            <img
-              src="assets/images/socials/instagram.svg"
-              alt="Instagram"
-            >
-          </a>
-    
-          <a
-            href="https://www.facebook.com/jommel.paraisotumbokon"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Facebook"
-          >
-            <img
-              src="assets/images/socials/facebook.svg"
-              alt="Facebook"
-            >
-          </a>
-    
-        </div>
+
+  <a
+    href="https://github.com/jparaisodigital"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="GitHub"
+  >
+    <img
+      src="assets/images/socials/github.svg"
+      alt="GitHub"
+    >
+  </a>
+
+  <a
+    href="https://www.instagram.com/jparaiso___/"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Instagram"
+  >
+    <img
+      src="assets/images/socials/instagram.svg"
+      alt="Instagram"
+    >
+  </a>
+
+  <a
+    href="https://www.facebook.com/jommel.paraisotumbokon"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Facebook"
+  >
+    <img
+      src="assets/images/socials/facebook.svg"
+      alt="Facebook"
+    >
+  </a>
+
+  <a
+  href="https://t.me/Jparaiso17"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Telegram"
+>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="#0088cc">
+    <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.835.941z"/>
+  </svg>
+</a>
+
+</div>
       </div>
     
       <div class="contact-form">
