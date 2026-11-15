@@ -1346,34 +1346,8 @@ document.addEventListener('DOMContentLoaded', () => {
         viewLink.rel =
         'noopener noreferrer';
         
-        const arrowWindow =
-        createEl(
-          'span',
-          'work-view-arrow-wrap'
-        );
-        
-        arrowWindow.setAttribute(
-          'aria-hidden',
-          'true'
-        );
-        
-        const arrow =
-        createEl(
-          'span',
-          'work-view-arrow',
-          '←'
-        );
-        
-        arrowWindow.appendChild(
-          arrow
-        );
-        
         viewWrap.appendChild(
           viewLink
-        );
-        
-        viewWrap.appendChild(
-          arrowWindow
         );
         
         info.appendChild(
@@ -1432,6 +1406,197 @@ document.addEventListener('DOMContentLoaded', () => {
     textCol.appendChild(p1);
     textCol.appendChild(p2);
     textCol.appendChild(p3);
+
+    // --- about_me terminal ---
+    const termCfg = config.about && config.about.terminal;
+
+    if (termCfg && termCfg.lines && termCfg.lines.length) {
+      const term = createEl('div', 'about-term');
+      term.setAttribute('role', 'group');
+      term.setAttribute(
+        'aria-label',
+        termCfg.lines.map((l) => l.key + ': ' + l.value).join('. ')
+      );
+
+      const head = createEl('div', 'about-term-head');
+      const dots = createEl('span', 'about-term-dots');
+
+      ['red', 'yellow', 'green'].forEach((color) => {
+        dots.appendChild(createEl('span', 'about-term-dot ' + color));
+      });
+
+      head.appendChild(dots);
+      head.appendChild(createEl('span', 'about-term-title', termCfg.title || 'about_me.txt'));
+      head.appendChild(createEl('span', 'about-term-state', termCfg.state || 'online'));
+
+      const body = createEl('div', 'about-term-body');
+      body.setAttribute('aria-hidden', 'true');
+
+      const rows = [];
+
+      const addRow = (key, value, extraClass) => {
+        const row = createEl('div', 'about-term-row' + (extraClass ? ' ' + extraClass : ''));
+        const k = createEl('span', 'about-term-key', key);
+        const v = createEl('span', 'about-term-val');
+
+        row.style.visibility = 'hidden';
+        row.appendChild(k);
+        row.appendChild(v);
+        body.appendChild(row);
+        rows.push({ row, v, text: value });
+      };
+
+      addRow('$', termCfg.command || 'cat about_me.txt', 'is-cmd');
+
+      termCfg.lines.forEach((line) => {
+        addRow(line.key, line.value, line.highlight ? 'is-ok' : '');
+      });
+
+      addRow('$', '', 'is-cmd');
+
+      term.appendChild(head);
+      term.appendChild(body);
+      textCol.appendChild(term);
+
+      const cursor = createEl('span', 'about-term-cursor');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let started = false;
+
+      const showAll = () => {
+        rows.forEach((r) => {
+          r.row.style.visibility = 'visible';
+          r.v.textContent = r.text;
+        });
+        rows[rows.length - 1].v.appendChild(cursor);
+      };
+
+      const play = () => {
+        if (started) return;
+        started = true;
+
+        if (reduce.matches) {
+          showAll();
+          return;
+        }
+
+        let i = 0;
+
+        const nextRow = () => {
+          if (i >= rows.length) return;
+
+          const r = rows[i++];
+          const node = document.createTextNode('');
+          let j = 0;
+
+          r.row.style.visibility = 'visible';
+          r.v.appendChild(node);
+          r.v.appendChild(cursor);
+
+          const type = () => {
+            if (j <= r.text.length) {
+              node.data = r.text.slice(0, j++);
+              setTimeout(type, 28);
+            } else {
+              setTimeout(nextRow, 220);
+            }
+          };
+
+          type();
+        };
+
+        nextRow();
+      };
+
+      if ('IntersectionObserver' in window) {
+        const termObserver = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            termObserver.disconnect();
+            play();
+          }
+        }, { threshold: 0.5 });
+
+        termObserver.observe(term);
+      } else {
+        showAll();
+      }
+    }
+
+    // --- station image ---
+    const imgCfg = config.about && config.about.image;
+
+    if (imgCfg && imgCfg.src) {
+      const figure = createEl('figure', 'about-figure');
+      const frame = createEl('div', 'about-figure-frame');
+      const photo = document.createElement('img');
+
+      photo.className = 'about-figure-img';
+      photo.src = imgCfg.src;
+      photo.alt = imgCfg.alt || '';
+      photo.loading = 'lazy';
+      photo.decoding = 'async';
+      if (imgCfg.position) photo.style.objectPosition = imgCfg.position;
+
+      frame.appendChild(photo);
+      figure.appendChild(frame);
+
+      if (imgCfg.caption) {
+        figure.appendChild(
+          createEl('figcaption', 'about-figure-caption', imgCfg.caption)
+        );
+      }
+
+      textCol.appendChild(figure);
+
+      // reveal on scroll (curtain effect)
+      if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              figure.classList.add('is-visible');
+              revealObserver.disconnect();
+            }
+          });
+        }, { threshold: 0.2 });
+        revealObserver.observe(figure);
+      } else {
+        figure.classList.add('is-visible');
+      }
+
+      // subtle parallax inside the frame (desktop only)
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isDesktop = window.matchMedia('(min-width: 769px)');
+      let ticking = false;
+
+      const updateParallax = () => {
+        ticking = false;
+
+        if (reduceMotion.matches || !isDesktop.matches) {
+          photo.style.transform = '';
+          return;
+        }
+
+        const r = frame.getBoundingClientRect();
+        const vh = window.innerHeight;
+        if (r.bottom < 0 || r.top > vh) return;
+
+        const slack = r.height * 0.1;
+        const progress = (r.top + r.height / 2 - vh / 2) / vh;
+        const y = Math.max(-slack, Math.min(slack, progress * -slack * 2));
+
+        photo.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+      };
+
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateParallax);
+        }
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      updateParallax();
+    }
     
     content.appendChild(textCol);
     
@@ -1513,6 +1678,121 @@ document.addEventListener('DOMContentLoaded', () => {
     content.appendChild(
       stackCol
     );
+     // --- station image placement ---
+    // desktop: beside Tech Stack | mobile: under the bio
+    const stationFigure = textCol.querySelector('.about-figure');
+
+    if (stationFigure) {
+      const stationPhoto = stationFigure.querySelector('img');
+      const desktopMQ = window.matchMedia('(min-width: 769px)');
+
+      const sizeFigure = () => {
+        if (!desktopMQ.matches) {
+          stationFigure.style.removeProperty('--fig-w');
+          return;
+        }
+
+        const h = stackList.offsetHeight;
+        if (!h || !stationPhoto.naturalWidth) return;
+
+        const ratio = stationPhoto.naturalWidth / stationPhoto.naturalHeight;
+        const maxW = stackCol.clientWidth - 32 - 150;
+        const w = Math.max(120, Math.min(h * ratio, maxW));
+
+        stationFigure.style.setProperty('--fig-w', Math.round(w) + 'px');
+      };
+
+      const placeFigure = () => {
+        if (desktopMQ.matches) {
+          if (stationFigure.parentElement !== stackCol) {
+            stackCol.appendChild(stationFigure);
+          }
+        } else if (stationFigure.parentElement !== textCol) {
+          textCol.appendChild(stationFigure);
+        }
+
+        sizeFigure();
+      };
+
+      placeFigure();
+      stationPhoto.addEventListener('load', sizeFigure);
+      desktopMQ.addEventListener('change', placeFigure);
+      window.addEventListener('resize', sizeFigure);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(sizeFigure);
+      }
+    }
+    // --- station image lightbox ---
+    const lbFigure = document.querySelector('.about-figure');
+    const lbPhoto = lbFigure && lbFigure.querySelector('.about-figure-img');
+    const lbTrigger = lbFigure && lbFigure.querySelector('.about-figure-frame');
+
+    if (lbTrigger && lbPhoto) {
+      const overlay = createEl('div', 'lightbox');
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'Enlarged photo');
+      overlay.setAttribute('aria-hidden', 'true');
+
+      const bigImg = document.createElement('img');
+      bigImg.className = 'lightbox-img';
+
+      const closeBtn = createEl('button', 'lightbox-close', '\u00D7');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', 'Close image');
+
+      const box = createEl('div', 'lightbox-box');
+      box.appendChild(bigImg);
+      box.appendChild(closeBtn);
+      overlay.appendChild(box);
+      document.body.appendChild(overlay);
+
+      let lastFocus = null;
+
+      const openLightbox = () => {
+        lastFocus = document.activeElement;
+        bigImg.src = lbPhoto.currentSrc || lbPhoto.src;
+        bigImg.alt = lbPhoto.alt;
+        overlay.classList.add('is-open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        closeBtn.focus();
+      };
+
+      const closeLightbox = () => {
+        overlay.classList.remove('is-open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      };
+
+      lbTrigger.setAttribute('role', 'button');
+      lbTrigger.setAttribute('tabindex', '0');
+      lbTrigger.setAttribute('aria-label', 'Enlarge photo');
+
+      lbTrigger.addEventListener('click', openLightbox);
+
+      lbTrigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLightbox();
+        }
+      });
+
+      overlay.addEventListener('click', closeLightbox);
+
+      document.addEventListener('keydown', (e) => {
+        if (!overlay.classList.contains('is-open')) return;
+
+        if (e.key === 'Escape') {
+          closeLightbox();
+        } else if (e.key === 'Tab') {
+          e.preventDefault();
+          closeBtn.focus();
+        }
+      });
+    }
   };
 
   // ============================================
@@ -1916,7 +2196,7 @@ initContactPanel();
     works.forEach(
       (item, index) => {
         const randomDelay =
-        (index * 0.15) +
+        (Math.min(index, 4) * 0.06) +
         (Math.random() * 0.1);
         
         item.style.transitionDelay =
@@ -2298,7 +2578,7 @@ initContactPanel();
     screen.dataset.initialized =
     'true';
     
-    const TOTAL_BUGS = 10;
+    const TOTAL_BUGS = 5;
     
     let squashed = 0;
     let activeBugs = 0;
@@ -3439,11 +3719,12 @@ document.addEventListener(
         }
       );
       
+      if (!response.ok) throw new Error(`Formspree HTTP ${response.status}`);
+
       if (response.ok) {
         form.reset();
         
-        button.textContent =
-        'SENT ✓';
+        button.textContent = 'SENT \u2713';
         
         button.classList.add(
           'is-success'
@@ -3475,6 +3756,12 @@ document.addEventListener(
       
       status.textContent =
       'Unable to send your inquiry. Please try again.';
+    
+      button.disabled = false;
     }
   }
 );
+
+
+
+

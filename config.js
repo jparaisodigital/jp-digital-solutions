@@ -14,6 +14,28 @@ const config = {
     location: "Philippines",
     tagline: "Properly built. Easily used."
   },
+
+      // --- ABOUT ---
+  about: {
+    image: {
+      src: "assets/images/projects/station.jpg",
+      alt: "JP's workstation setup",
+      caption: "// the station",
+      position: "center 40%"
+    },
+    terminal: {
+      title: "about_me.txt",
+      state: "online",
+      command: "cat about_me.txt",
+      lines: [
+        { key: "name",   value: "JP Digital Solutions" },
+        { key: "role",   value: "Full Stack Developer" },
+        { key: "based",  value: "Philippines" },
+        { key: "stack",  value: "HTML, CSS, JS, React, Node" },
+        { key: "status", value: "available for new projects", highlight: true }
+      ]
+    }
+  },
   
   // --- NAVIGATION ---
   nav: [
@@ -143,7 +165,7 @@ const config = {
     {
       title: "E-COMMERCE PLATFORM",
       category: "ULTI REPS",
-      year: "2026",
+      year: "",
       image: "assets/images/projects/ultireps.png",
       imageHover: "assets/images/projects/back5.webp",
       description: "E-commerce with Google Sheets/Apps Script stock & reservation management, Cloudflare Captcha, and manual payment tracking.",
@@ -153,12 +175,24 @@ const config = {
     },
 
     {
-      title: "ARCHWAY AGENCY",
+      title: "CORPORATE WEBSITE",
+      category: "ETHYLOX EQUIPMENT CORPORATION",
+      year: "",
+      image: "assets/images/projects/ethylox.webp",
+      imageHover: "assets/images/projects/back7.webp",
+      description: "Corporate website for a medical supplies distributor featuring live inventory powered by Google Sheets/Apps Script, product quality & sourcing pages, FAQ, and sales inquiry flow. Focused on USA-sourced surgical sutures and hospital supplies.",
+      link: "https://ethylox.com/",
+      status: "live",
+      badge: ""
+    },
+
+    {
+      title: "RECRUITMENT AGENCY WEBSITE",
       category: "Archway International and Marketing Services Inc",
-      year: "2026",
+      year: "",
       image: "assets/images/projects/archway.webp",
       imageHover: "assets/images/projects/archway2.webp",
-      description: "Agency with Google Sheets/Apps Script for editing Job Listings",
+      description: "Recruitment agency website with dynamic job listings powered by Google Sheets/Apps Script. Features job openings, application flow, company credentials, and employer information for local and overseas Filipino workers.",
       link: "https://archwayintl.com.ph/",
       status: "live",
       badge: ""
@@ -167,7 +201,7 @@ const config = {
     {
       title: "E-COMMERCE PLATFORM",
       category: "RIPARADISE Streetwear",
-      year: "2026",
+      year: "",
       image: "assets/images/projects/ecommerce.webp",
       imageHover: "assets/images/projects/back1.webp",
       description: "E-commerce with Supabase database, login/dashboard order tracking, GCash & Messenger integration, and Make.com AI chatbot.",
@@ -179,7 +213,7 @@ const config = {
     {
       title: "E-COMMERCE PLATFORM",
       category: "DSR STREETWEAR",
-      year: "2026",
+      year: "",
       image: "assets/images/projects/dsr.webp",
       imageHover: "assets/images/projects/back2.webp",
       description: "Affordable static e‑commerce with same‑day delivery.",
@@ -189,45 +223,70 @@ const config = {
     },
 
     {
-      title: "PICKLE BALL",
+      title: "SHOPIFY CUSTOM SITE",
       category: "Web Application",
-      year: "2026",
-      image: "assets/images/projects/pickleball.webp",
-      imageHover: "assets/images/projects/pickleback.webp",
-      description: "Pickleball Custom Sytem with Open queue play",
-      link: "https://jp-pickleball-demo.netlify.app/",
-      status: "live",
-      badge: "demo"
+      year: "",
+      image: "assets/images/projects/magcharger.webp",
+      imageHover: "assets/images/projects/back8.webp",
+      description: "Custom Shopify storefront with tailored theme, checkout, and payment integration.",
+      link: "",
+      status: "pending",
+      badge: ""
     },
 
     {
       title: "SHOPIFY CUSTOM SITE",
       category: "Web Application",
-      year: "2026",
+      year: "",
       image: "assets/images/projects/shopify.webp",
       imageHover: "assets/images/projects/back6.webp",
       description: "Custom Shopify storefront with tailored theme, checkout, and payment integration.",
       link: "",
       status: "pending",
-      badge: "demo"
+      badge: ""
     },
+
+    {
+      title: "PICKLE BALL",
+      category: "Web Application",
+      year: "",
+      image: "assets/images/projects/pickleball.webp",
+      imageHover: "assets/images/projects/pickleback.webp",
+      description: "Pickleball Custom Sytem with Open queue play",
+      link: "https://jp-pickleball-demo.netlify.app/",
+      status: "live",
+      badge: ""
+    },
+
+    {
+      title: "INTERACTIVE 3D EXPERIENCE",
+      category: "JAPANESE KONBINI DEMO",
+      year: "",
+      image: "assets/images/projects/konbini-interior.webp",
+      imageHover: "assets/images/projects/konbini-cashier.webp",
+      description: "Explorable Japanese convenience store demo with interactive products, add-to-cart flow, cashier checkout, and mobile-friendly controls built with React, Three.js, and React Three Fiber.",
+      link: "https://konbini-3d-demo.pages.dev/",
+      status: "live",
+      badge: ""
+    },
+
 
     {
       title: "TATTOO SHOP",
       category: "Web Application",
-      year: "2026",
+      year: "",
       image: "assets/images/projects/tattoo.webp",
       imageHover: "assets/images/projects/back4.webp",
       description: "Tattoo shop demo with booking and client records.",
       link: "https://tattoo-livedemo.netlify.app/",
       status: "live",
-      badge: "demo"
+      badge: ""
     },
     
     {
       title: "Point of Sale (POS) System",
       category: "Web Application",
-      year: "2026",
+      year: "",
       image: "assets/images/projects/pos.webp",
       imageHover: "assets/images/projects/back3.webp",
       description: "Simple POS with sales, discounts, inventory tracking & database sync.",

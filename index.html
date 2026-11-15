@@ -113,6 +113,7 @@
   </div>
 </nav>
     
+    <main class="site-content">
     <!-- --- hero section --- -->
     <section id="home" class="hero">
       
@@ -149,6 +150,14 @@
         <div class="work-grid" id="work-grid"></div>
       </div>
     </section>
+
+    <!-- --- about section --- -->
+    <section id="about" class="section about">
+      <div class="container">
+        <h2 class="section-label">About</h2>
+        <div class="about-content" id="about-content"></div>
+      </div>
+    </section>
     
     <!-- --- playground section --- -->
     <section id="playground" class="section playground">
@@ -164,7 +173,7 @@
               <span class="dot green"></span>
             </div>
             <span class="terminal-title">debug_squash.exe</span>
-            <span class="terminal-counter" id="squash-counter">squashed: 0 / 10</span>
+            <span class="terminal-counter" id="squash-counter">squashed: 0 / 5</span>
           </div>
           
           <!-- Bug play area -->
@@ -180,14 +189,8 @@
       </div>
     </section>
     
-    <!-- --- about section --- -->
-    <section id="about" class="section about">
-      <div class="container">
-        <h2 class="section-label">About</h2>
-        <div class="about-content" id="about-content"></div>
-      </div>
-    </section>
-    
+</main>
+    <div class="footer-reveal">
     <!-- --- contact section --- -->
     <section id="contact" class="section contact">
       <div class="container">
@@ -200,27 +203,31 @@
     </section>
     
     <!-- --- footer --- -->
+
     <footer class="footer">
       <div class="container footer-container">
         <p class="footer-text"></p>
       </div>
+    </footer>
+    </div>
+
       
       <!-- Chatbot -->
       <div id="chatbot-btn" class="chatbot-btn" aria-label="Open chat">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
         </svg>
-        <button class="chatbot-dismiss" id="chatbot-dismiss" type="button" aria-label="Hide chat">×</button>
+        <button class="chatbot-dismiss" id="chatbot-dismiss" type="button" aria-label="Hide chat">&times;</button>
       </div>
       
       <div id="chatbot-window" class="chatbot-window">
         <div class="chatbot-header">
           <span>JP Digital Assistant</span>
-          <button id="chatbot-close" class="chatbot-close" aria-label="Close chat">×</button>
+          <button id="chatbot-close" class="chatbot-close" aria-label="Close chat">&times;</button>
         </div>
         <div id="chatbot-messages" class="chatbot-messages">
           <div class="chatbot-msg bot">
-            Hi! I’m JP’s portfolio assistant.<br>
+            Hi! I&#39;m JP Digital&#39;s portfolio assistant.<br>
             Ask me anything about the work, skills, or projects.
           </div>
         </div>
@@ -236,7 +243,7 @@
 
       <!-- Sticky Contact Panel -->
 <div id="contact-panel" class="contact-panel" aria-hidden="true">
-  <button class="contact-panel-close" id="contact-panel-close" aria-label="Close contact panel">×</button>
+  <button class="contact-panel-close" id="contact-panel-close" aria-label="Close contact panel">&times;</button>
   
   <h3 class="contact-panel-title">Contact Me</h3>
   
