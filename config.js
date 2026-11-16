@@ -259,6 +259,42 @@ const config = {
     },
 
     {
+      title: "WEBSITE ENHANCEMENTS & DEVELOPMENT",
+      category: "AUGUSTO",
+      year: "",
+      image: "assets/images/projects/augusto.webp",
+      imageHover: "assets/images/projects/augusto-hover.webp",
+      description: "Implemented client-requested website amendments, including content updates, responsive layout refinements, product page improvements, and image presentation enhancements.",
+      link: "https://www.drinkaugusto.com/",
+      status: "live",
+      badge: ""
+    },
+
+    {
+      title: "CMS INTEGRATION & DEVELOPMENT",
+      category: "ALEXANDRA LYNNE",
+      year: "",
+      image: "assets/images/projects/alexandra-lynne.webp",
+      imageHover: "assets/images/projects/alexandra-lynne-hover.webp",
+      description: "Integrated a content management system into an existing website, enabling the client to manage and update website content through an admin dashboard without editing code.",
+      link: "https://www.alexandralynne.co/",
+      status: "live",
+      badge: ""
+    },
+
+    {
+      title: "FINANCE & EDUCATION WEBSITE",
+      category: "ARMI L. LAVY",
+      year: "",
+      image: "assets/images/projects/armi-lavy-finance.webp",
+      imageHover: "assets/images/projects/armi-lavy-hover.webp",
+      description: "Personal finance and dividend investing education website featuring learning resources, financial tools, educational articles, and a responsive editorial design.",
+      link: "https://armilavyfinance.com/",
+      status: "live",
+      badge: ""
+    },
+
+    {
       title: "INTERACTIVE 3D EXPERIENCE",
       category: "JAPANESE KONBINI DEMO",
       year: "",

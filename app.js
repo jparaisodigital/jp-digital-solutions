@@ -2952,6 +2952,8 @@ initContactPanel();
   
     canvas.id = 'matrix-canvas';
   
+    const hero = document.getElementById('home');
+    if (!hero) return;
     document.body.appendChild(canvas);
   
     const ctx =
