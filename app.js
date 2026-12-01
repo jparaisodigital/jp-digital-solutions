@@ -1027,13 +1027,6 @@ document.addEventListener('DOMContentLoaded', () => {
           'service-item'
         );
         
-        const num =
-        createEl(
-          'span',
-          'service-number',
-          `0${index + 1}`
-        );
-        
         const title =
         createEl(
           'h3',
@@ -1054,7 +1047,6 @@ document.addEventListener('DOMContentLoaded', () => {
           'service-content'
         );
         
-        content.appendChild(num);
         content.appendChild(title);
         content.appendChild(desc);
         
@@ -1089,14 +1081,8 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   };
   
-  // --- work ---
-  const renderWork = () => {
-    const grid =
-    document.getElementById(
-      'work-grid'
-    );
-    
-    config.projects.forEach(project => {
+  // --- work card builder (shared by work + shopify sections) ---
+  const buildWorkItem = (project) => {
       const hasLink =
       project.link &&
       project.link !== '#';
@@ -1322,7 +1308,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
       }
       
-      // --- VIEW PROJECT LINK ---
+      // --- VIEW PROJECT LINK ---9
       if (hasLink) {
         const viewWrap =
         createEl(
@@ -1362,13 +1348,188 @@ document.addEventListener('DOMContentLoaded', () => {
       item.appendChild(
         info
       );
-      
+
+      return item;
+  };
+
+  // --- work (custom builds only; shopify has its own section) ---
+  const renderWork = () => {
+    const grid =
+    document.getElementById(
+      'work-grid'
+    );
+
+    config.projects
+      .filter(project => project.platform !== 'shopify')
+      .forEach(project => {
+        grid.appendChild(
+          buildWorkItem(project)
+        );
+      });
+  };
+
+  // --- shopify stores (marquee + mobile carousel) ---
+  const SHOPIFY_BAG_SVG =
+  '<svg class="shopify-bag" viewBox="0 0 40 46" aria-hidden="true" focusable="false">' +
+    '<path d="M12 14 C12 4 19 2 21 2 C25 2 28 6 28 14" fill="none" stroke="#5E8E3E" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M5 13 L29 11 L33 44 L2 44 Z" fill="#95BF47"/>' +
+    '<path d="M29 11 L36 13 L38 42 L33 44 Z" fill="#5E8E3E"/>' +
+    '<path d="M23 22.5c-1.1-.9-2.6-1.4-4.1-1.4-2.4 0-4 1.2-4 3 0 3.7 7 2.6 7 6.1 0 2-1.8 3.3-4.3 3.3-1.8 0-3.5-.6-4.6-1.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>' +
+  '</svg>';
+
+  const renderShopify = () => {
+    const section =
+    document.getElementById(
+      'shopify'
+    );
+
+    const grid =
+    document.getElementById(
+      'shopify-grid'
+    );
+
+    const marquee =
+    document.getElementById(
+      'shopify-marquee-track'
+    );
+
+    if (!section || !grid) return;
+
+    const stores =
+    config.projects.filter(
+      project => project.platform === 'shopify'
+    );
+
+    if (!stores.length) {
+      section.remove();
+      return;
+    }
+
+    stores.forEach(project => {
       grid.appendChild(
-        item
+        buildWorkItem(project)
       );
     });
+
+    // marquee: two identical halves so the -50% loop is seamless
+    if (marquee) {
+      const unit =
+      `<span class="shopify-marquee-item">${SHOPIFY_BAG_SVG}<span>shopify</span></span>`;
+
+      const half =
+      unit.repeat(8);
+
+      marquee.innerHTML =
+      half + half;
+    }
+
+    // horizontal scroll row (desktop + mobile): arrows + dots drive native scroll
+    const prev =
+    section.querySelector('.shopify-arrow--prev');
+    
+    const next =
+    section.querySelector('.shopify-arrow--next');
+    
+    const dotsWrap =
+    section.querySelector('.shopify-dots');
+    
+    const viewport =
+    section.querySelector('.shopify-viewport');
+    
+    const cards =
+    Array.from(grid.children);
+    
+    const reduceMotion =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    
+    const scrollToCard = (i) => {
+      const card =
+      cards[Math.max(0, Math.min(cards.length - 1, i))];
+      
+      viewport.scrollTo({
+        left: card.offsetLeft - grid.offsetLeft,
+        behavior: reduceMotion ? 'auto' : 'smooth'
+      });
+    };
+    
+    const dots =
+    cards.map((card, i) => {
+      const dot =
+      createEl('button', 'shopify-dot');
+      
+      dot.type = 'button';
+      dot.setAttribute(
+        'aria-label',
+        `Show store ${i + 1} of ${cards.length}`
+      );
+      
+      dot.addEventListener('click', () => scrollToCard(i));
+      dotsWrap.appendChild(dot);
+      return dot;
+    });
+    
+    // index of the card closest to the left edge of the row
+    const currentIndex = () => {
+      const x =
+      viewport.scrollLeft;
+      
+      let best = 0;
+      
+      cards.forEach((card, i) => {
+        const d =
+        Math.abs((card.offsetLeft - grid.offsetLeft) - x);
+        
+        const bestD =
+        Math.abs((cards[best].offsetLeft - grid.offsetLeft) - x);
+        
+        if (d < bestD) best = i;
+      });
+      
+      return best;
+    };
+    
+    const update = () => {
+      const maxScroll =
+      viewport.scrollWidth - viewport.clientWidth;
+      
+      const atStart =
+      viewport.scrollLeft <= 2;
+      
+      const atEnd =
+      viewport.scrollLeft >= maxScroll - 2;
+      
+      const i =
+      atEnd ? cards.length - 1 : currentIndex();
+      
+      dots.forEach((dot, n) => {
+        dot.classList.toggle('is-active', n === i);
+        dot.setAttribute('aria-current', n === i ? 'true' : 'false');
+      });
+      
+      prev.disabled = atStart;
+      next.disabled = atEnd;
+      
+      section.classList.toggle(
+        'shopify--no-scroll',
+        maxScroll <= 2
+      );
+    };
+    
+    prev.addEventListener('click', () => {
+      scrollToCard(currentIndex() - 1);
+    });
+    
+    next.addEventListener('click', () => {
+      scrollToCard(currentIndex() + 1);
+    });
+    
+    viewport.addEventListener('scroll', update, { passive: true });
+    
+    window.addEventListener('resize', update);
+    
+    update();
   };
-  
+
   // --- about ---
   const renderAbout = () => {
     const content =
@@ -3070,6 +3231,7 @@ initContactPanel();
   renderTools();
   renderServices();
   renderWork();
+  renderShopify();
   initPlayground();
   renderAbout();
   renderContact();

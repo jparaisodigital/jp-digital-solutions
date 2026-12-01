@@ -224,14 +224,28 @@ const config = {
 
     {
       title: "SHOPIFY CUSTOM SITE",
-      category: "Web Application",
+      category: "MAGCHARGE SUPPLY",
       year: "",
       image: "assets/images/projects/magcharger.webp",
       imageHover: "assets/images/projects/back8.webp",
       description: "Custom Shopify storefront with tailored theme, checkout, and payment integration.",
-      link: "",
-      status: "pending",
-      badge: ""
+      link: "https://magchargesupply.com/",
+      status: "live",
+      badge: "",
+      platform: "shopify"
+    },
+
+    {
+      title: "SHOPIFY STORE CUSTOMIZATION",
+      category: "AUGUSTO TEQUILA",
+      year: "",
+      image: "assets/images/projects/augusto-shopify.webp",
+      imageHover: "assets/images/projects/augusto-shopify-cart.webp",
+      description: "Shopify storefront and checkout for Augusto Tequila (Hong Kong). Added an 18+ age policy, custom Liquid code, and layout updates.",
+      link: "https://checkout.drinkaugusto.com/",
+      status: "live",
+      badge: "",
+      platform: "shopify"
     },
 
     {
@@ -243,7 +257,8 @@ const config = {
       description: "Custom Shopify storefront with tailored theme, checkout, and payment integration.",
       link: "",
       status: "pending",
-      badge: ""
+      badge: "",
+      platform: "shopify"
     },
 
     {

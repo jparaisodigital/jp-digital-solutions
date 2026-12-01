@@ -3732,3 +3732,202 @@ body.matrix-mode .site-content .section {
 body.matrix-mode .footer-reveal .contact {
     border-top: none;
 }
+
+/* ========================================= */
+/* SHOPIFY STORES SECTION                    */
+/* ========================================= */
+
+.shopify {
+  overflow-x: clip;
+}
+
+.shopify-stage {
+  position: relative;
+}
+
+/* infinite "shopify" marquee behind the cards */
+.shopify-marquee {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.shopify-marquee-track {
+  display: inline-flex;
+  animation: shopifyMarquee 48s linear infinite;
+  will-change: transform;
+}
+
+.shopify-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+  padding-right: 0.6em;
+  font-family: var(--font-heading);
+  font-size: clamp(64px, 9vw, 140px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.shopify-marquee-item > span {
+  color: var(--text);
+  opacity: 0.06;
+}
+
+.shopify-bag {
+  width: 0.78em;
+  height: 0.9em;
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+body.matrix-mode .shopify-marquee-item > span {
+  opacity: 0.08;
+}
+
+body.matrix-mode .shopify-bag {
+  opacity: 0.45;
+}
+
+@keyframes shopifyMarquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shopify-marquee-track {
+    animation: none;
+  }
+}
+
+/* horizontal scroll row (desktop + mobile), cards above the marquee */
+.shopify-viewport {
+  position: relative;
+  z-index: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  /* room for the card hover shadow / reveal offset */
+  padding: 4px 0 40px;
+  margin-bottom: -40px;
+}
+
+.shopify-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.shopify-grid {
+  display: flex;
+  gap: var(--grid-gap);
+}
+
+/* ~2 cards + a peek of the next on desktop */
+.shopify-grid > .work-item {
+  flex: 0 0 calc((100% - var(--grid-gap)) / 2.25);
+  min-width: 0;
+  scroll-snap-align: start;
+  background-color: color-mix(in srgb, var(--bg) 86%, transparent);
+}
+
+/* arrows + dots */
+.shopify-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 28px;
+  position: relative;
+  z-index: 1;
+}
+
+.shopify--no-scroll .shopify-controls {
+  display: none;
+}
+
+.shopify-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--text);
+  background: transparent;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shopify-arrow:not(:disabled):hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+}
+
+.shopify-arrow:disabled {
+  opacity: 0.3;
+  border-color: var(--border);
+  cursor: default;
+}
+
+.shopify-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shopify-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--border);
+  cursor: pointer;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.shopify-dot.is-active {
+  width: 20px;
+  background: var(--text);
+}
+
+@media (max-width: 768px) {
+  /* one card + a peek of the next on mobile */
+  .shopify-grid {
+    gap: 16px;
+  }
+
+  .shopify-grid > .work-item {
+    flex-basis: 86%;
+  }
+
+  .shopify-marquee-item {
+    font-size: 72px;
+  }
+
+  .shopify-controls {
+    margin-top: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shopify-viewport {
+    scroll-behavior: auto;
+  }
+}
