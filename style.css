@@ -3931,3 +3931,138 @@ body.matrix-mode .shopify-bag {
     scroll-behavior: auto;
   }
 }
+
+
+/* ========================================= */
+/* COMPACT CONTACT + STICKY REVEAL (all sizes) */
+/* sticky only when the whole block fits the  */
+/* screen (JS toggles .is-sticky), otherwise  */
+/* it flows normally so nothing gets cut off. */
+/* ========================================= */
+
+.footer-reveal {
+  position: relative;
+}
+
+.footer-reveal.is-sticky {
+  position: sticky;
+  top: auto;
+  bottom: 0;
+  z-index: 1;
+}
+
+.footer-reveal .contact {
+  padding-top: 64px;
+}
+
+.contact .section-label {
+  margin-bottom: 36px;
+}
+
+.contact-content {
+  gap: 64px;
+}
+
+.contact-form h3 {
+  margin-bottom: 16px;
+}
+
+.contact-form form {
+  gap: 14px;
+}
+
+.contact-form textarea {
+  min-height: 84px;
+}
+
+.contact-socials {
+  margin-bottom: 0;
+}
+
+.footer-reveal .footer {
+  padding: 28px 0;
+}
+
+@media (max-width: 768px) {
+  .footer-reveal .contact {
+    padding-top: 28px;
+  }
+
+  .contact .section-label {
+    margin-bottom: 24px;
+  }
+
+  .contact-content {
+    gap: 28px;
+  }
+
+  .contact-info h3 {
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+
+  .contact-email,
+  .contact-phone {
+    margin-bottom: 10px;
+  }
+
+  .contact-location {
+    margin: 6px 0 22px;
+  }
+
+  .contact-socials {
+    margin-bottom: 32px;
+  }
+
+  /* the textarea placeholder already says this */
+  .contact-form h3 {
+    display: none;
+  }
+
+  .contact-form form {
+    gap: 12px;
+  }
+
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    padding: 11px 0;
+    font-size: 16px; /* stops iOS zoom on focus */
+  }
+
+  .contact-form textarea {
+    min-height: 68px;
+  }
+
+  .contact-form button {
+    margin-top: 14px;
+  }
+
+  .footer-reveal .footer {
+    padding: 20px 0;
+  }
+}
+
+
+/* ========================================= */
+/* SERVICES: keep glyph off the text (mobile) */
+/* glyph sits beside the title only; the      */
+/* description runs full width underneath.    */
+/* ========================================= */
+@media (max-width: 768px) {
+  .service-item {
+    padding: 24px;
+  }
+
+  .service-glyph {
+    top: 14px;
+    right: 20px;
+    width: 64px;
+    height: 36px;
+  }
+
+  .service-title {
+    padding-right: 76px;
+    margin-bottom: 14px;
+  }
+}

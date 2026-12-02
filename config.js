@@ -164,12 +164,72 @@ const config = {
 
     {
       title: "E-COMMERCE PLATFORM",
+      category: "RIPARADISE Streetwear",
+      year: "",
+      image: "assets/images/projects/ecommerce.webp",
+      imageHover: "assets/images/projects/back1.webp",
+      description: "E-commerce with Supabase database, login/dashboard order tracking, GCash & Messenger integration, and Make.com AI chatbot.",
+      link: "https://riparadise.netlify.app/",
+      status: "live",
+      badge: ""
+    },
+
+    {
+      title: "E-COMMERCE PLATFORM",
       category: "ULTI REPS",
       year: "",
       image: "assets/images/projects/ultireps.png",
       imageHover: "assets/images/projects/back5.webp",
       description: "E-commerce with Google Sheets/Apps Script stock & reservation management, Cloudflare Captcha, and manual payment tracking.",
       link: "https://ultirepsph.com/",
+      status: "live",
+      badge: ""
+    },
+
+    {
+      title: "E-COMMERCE PLATFORM",
+      category: "DSR STREETWEAR",
+      year: "",
+      image: "assets/images/projects/dsr.webp",
+      imageHover: "assets/images/projects/back2.webp",
+      description: "Affordable static e‑commerce with same‑day delivery.",
+      link: "https://dsr3000phworld.com/",
+      status: "live",
+      badge: ""
+    },
+
+    {
+      title: "CMS INTEGRATION & DEVELOPMENT",
+      category: "ALEXANDRA LYNNE",
+      year: "",
+      image: "assets/images/projects/alexandra-lynne.webp",
+      imageHover: "assets/images/projects/alexandra-lynne-hover.webp",
+      description: "Integrated a content management system into an existing website, enabling the client to manage and update website content through an admin dashboard without editing code.",
+      link: "https://www.alexandralynne.co/",
+      status: "live",
+      badge: ""
+    },
+
+    {
+      title: "WEBSITE ENHANCEMENTS & DEVELOPMENT",
+      category: "AUGUSTO",
+      year: "",
+      image: "assets/images/projects/augusto.webp",
+      imageHover: "assets/images/projects/augusto-hover.webp",
+      description: "Implemented client-requested website amendments, including content updates, responsive layout refinements, product page improvements, and image presentation enhancements.",
+      link: "https://www.drinkaugusto.com/",
+      status: "live",
+      badge: ""
+    },
+
+    {
+      title: "INTERACTIVE 3D EXPERIENCE",
+      category: "JAPANESE KONBINI DEMO",
+      year: "",
+      image: "assets/images/projects/konbini-interior.webp",
+      imageHover: "assets/images/projects/konbini-cashier.webp",
+      description: "Explorable Japanese convenience store demo with interactive products, add-to-cart flow, cashier checkout, and mobile-friendly controls built with React, Three.js, and React Three Fiber.",
+      link: "https://konbini-3d-demo.pages.dev/",
       status: "live",
       badge: ""
     },
@@ -199,25 +259,13 @@ const config = {
     },
 
     {
-      title: "E-COMMERCE PLATFORM",
-      category: "RIPARADISE Streetwear",
+      title: "FINANCE & EDUCATION WEBSITE",
+      category: "ARMI L. LAVY",
       year: "",
-      image: "assets/images/projects/ecommerce.webp",
-      imageHover: "assets/images/projects/back1.webp",
-      description: "E-commerce with Supabase database, login/dashboard order tracking, GCash & Messenger integration, and Make.com AI chatbot.",
-      link: "https://riparadise.netlify.app/",
-      status: "live",
-      badge: ""
-    },
-    
-    {
-      title: "E-COMMERCE PLATFORM",
-      category: "DSR STREETWEAR",
-      year: "",
-      image: "assets/images/projects/dsr.webp",
-      imageHover: "assets/images/projects/back2.webp",
-      description: "Affordable static e‑commerce with same‑day delivery.",
-      link: "https://dsr3000phworld.com/",
+      image: "assets/images/projects/armi-lavy-finance.webp",
+      imageHover: "assets/images/projects/armi-lavy-hover.webp",
+      description: "Personal finance and dividend investing education website featuring learning resources, financial tools, educational articles, and a responsive editorial design.",
+      link: "https://armilavyfinance.com/",
       status: "live",
       badge: ""
     },
@@ -274,55 +322,6 @@ const config = {
     },
 
     {
-      title: "WEBSITE ENHANCEMENTS & DEVELOPMENT",
-      category: "AUGUSTO",
-      year: "",
-      image: "assets/images/projects/augusto.webp",
-      imageHover: "assets/images/projects/augusto-hover.webp",
-      description: "Implemented client-requested website amendments, including content updates, responsive layout refinements, product page improvements, and image presentation enhancements.",
-      link: "https://www.drinkaugusto.com/",
-      status: "live",
-      badge: ""
-    },
-
-    {
-      title: "CMS INTEGRATION & DEVELOPMENT",
-      category: "ALEXANDRA LYNNE",
-      year: "",
-      image: "assets/images/projects/alexandra-lynne.webp",
-      imageHover: "assets/images/projects/alexandra-lynne-hover.webp",
-      description: "Integrated a content management system into an existing website, enabling the client to manage and update website content through an admin dashboard without editing code.",
-      link: "https://www.alexandralynne.co/",
-      status: "live",
-      badge: ""
-    },
-
-    {
-      title: "FINANCE & EDUCATION WEBSITE",
-      category: "ARMI L. LAVY",
-      year: "",
-      image: "assets/images/projects/armi-lavy-finance.webp",
-      imageHover: "assets/images/projects/armi-lavy-hover.webp",
-      description: "Personal finance and dividend investing education website featuring learning resources, financial tools, educational articles, and a responsive editorial design.",
-      link: "https://armilavyfinance.com/",
-      status: "live",
-      badge: ""
-    },
-
-    {
-      title: "INTERACTIVE 3D EXPERIENCE",
-      category: "JAPANESE KONBINI DEMO",
-      year: "",
-      image: "assets/images/projects/konbini-interior.webp",
-      imageHover: "assets/images/projects/konbini-cashier.webp",
-      description: "Explorable Japanese convenience store demo with interactive products, add-to-cart flow, cashier checkout, and mobile-friendly controls built with React, Three.js, and React Three Fiber.",
-      link: "https://konbini-3d-demo.pages.dev/",
-      status: "live",
-      badge: ""
-    },
-
-
-    {
       title: "TATTOO SHOP",
       category: "Web Application",
       year: "",
@@ -333,7 +332,7 @@ const config = {
       status: "live",
       badge: ""
     },
-    
+
     {
       title: "Point of Sale (POS) System",
       category: "Web Application",

@@ -1530,6 +1530,30 @@ document.addEventListener('DOMContentLoaded', () => {
     update();
   };
 
+  // --- sticky contact reveal: only when the whole block fits the screen ---
+  // (a sticky bottom:0 block taller than the viewport would hide its top)
+  function initFooterReveal() {
+    const reveal =
+    document.querySelector('.footer-reveal');
+
+    if (!reveal) return;
+
+    const check = () => {
+      reveal.classList.toggle(
+        'is-sticky',
+        reveal.offsetHeight <= window.innerHeight
+      );
+    };
+
+    window.addEventListener('resize', check);
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(check).observe(reveal);
+    }
+
+    check();
+  }
+
   // --- about ---
   const renderAbout = () => {
     const content =
@@ -3237,6 +3261,7 @@ initContactPanel();
   renderContact();
   initCopyEmail();
   renderFooter();
+  initFooterReveal();
   initScrollReveal();
   initScrambleEffect();
   initTechStackAnimation();
