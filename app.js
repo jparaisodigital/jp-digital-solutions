@@ -1308,7 +1308,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
       }
       
-      // --- VIEW PROJECT LINK ---9
+      // --- VIEW PROJECT LINK ---9 
       if (hasLink) {
         const viewWrap =
         createEl(
@@ -1353,19 +1353,101 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // --- work (custom builds only; shopify has its own section) ---
+  // Desktop: one grid. Mobile: one swipe deck per category (see style.css).
+  const WORK_DECKS = [
+    { key: 'ecommerce', label: 'E-commerce' },
+    { key: 'web', label: 'Websites & CMS' },
+    { key: 'demo', label: 'Apps & demos' }
+  ];
+
   const renderWork = () => {
     const grid =
     document.getElementById(
       'work-grid'
     );
 
-    config.projects
-      .filter(project => project.platform !== 'shopify')
-      .forEach(project => {
+    const projects =
+    config.projects.filter(
+      project => project.platform !== 'shopify'
+    );
+
+    WORK_DECKS.forEach(({ key, label }) => {
+      const list =
+      projects.filter(
+        project => project.deck === key
+      );
+
+      if (list.length) {
         grid.appendChild(
-          buildWorkItem(project)
+          buildWorkDeck(label, list)
         );
+      }
+    });
+  };
+
+  const buildWorkDeck = (label, list) => {
+    const deck = createEl('div', 'work-deck');
+    const head = createEl('div', 'work-deck-head');
+    const count = createEl('span', 'work-deck-count', `1 / ${list.length}`);
+    const track = createEl('div', 'work-deck-track');
+    const nav = createEl('div', 'work-deck-nav');
+
+    head.appendChild(createEl('h3', 'work-deck-title', label));
+    head.appendChild(count);
+
+    const cards = list.map(buildWorkItem);
+    cards.forEach(card => track.appendChild(card));
+
+    const maxScroll = () => track.scrollWidth - track.clientWidth;
+
+    const cardLeft = (i) =>
+    Math.min(cards[i].offsetLeft - cards[0].offsetLeft, maxScroll());
+
+    const current = () => {
+      let best = 0;
+      cards.forEach((card, i) => {
+        if (
+          Math.abs(cardLeft(i) - track.scrollLeft) <
+          Math.abs(cardLeft(best) - track.scrollLeft)
+        ) best = i;
       });
+      return best;
+    };
+
+    const go = (step) => {
+      // wraps around at both ends
+      const i = (current() + step + cards.length) % cards.length;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollTo({ left: cardLeft(i), behavior: reduce ? 'auto' : 'smooth' });
+    };
+
+    [[-1, '\u2190', 'Previous'], [1, '\u2192', 'Next']].forEach(([step, arrow, word]) => {
+      const btn = createEl('button', 'work-deck-arrow', arrow);
+      btn.type = 'button';
+      btn.setAttribute('aria-label', `${word} ${label} project`);
+      btn.addEventListener('click', () => go(step));
+      nav.appendChild(btn);
+    });
+
+    track.addEventListener('scroll', () => {
+      count.textContent = `${current() + 1} / ${cards.length}`;
+    }, { passive: true });
+
+    // reveal the whole deck together, so swiped-to cards are never blank
+    if ('IntersectionObserver' in window) {
+      const reveal = new IntersectionObserver((entries) => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          cards.forEach(card => card.classList.add('is-visible'));
+          reveal.disconnect();
+        }
+      });
+      reveal.observe(track);
+    }
+
+    deck.appendChild(head);
+    deck.appendChild(track);
+    deck.appendChild(nav);
+    return deck;
   };
 
   // --- shopify stores (marquee + mobile carousel) ---
@@ -1719,16 +1801,55 @@ document.addEventListener('DOMContentLoaded', () => {
       photo.alt = imgCfg.alt || '';
       photo.loading = 'lazy';
       photo.decoding = 'async';
-      if (imgCfg.position) photo.style.objectPosition = imgCfg.position;
 
       frame.appendChild(photo);
-      figure.appendChild(frame);
 
-      if (imgCfg.caption) {
-        figure.appendChild(
-          createEl('figcaption', 'about-figure-caption', imgCfg.caption)
+      // terminal window: title bar, photo with hotspots, tagline
+      const win = createEl('div', 'station-win');
+      const bar = createEl('div', 'station-bar');
+      bar.innerHTML = '<i></i><i></i><i></i>';
+      bar.appendChild(createEl('span', '', imgCfg.title || 'photo.jpg'));
+
+      const stage = createEl('div', 'station-stage');
+      stage.appendChild(frame);
+
+      const spots = (imgCfg.hotspots || []).map((spot) => {
+        const dot = createEl('button', 'station-dot');
+        dot.type = 'button';
+        dot.style.left = `${spot.x}%`;
+        dot.style.top = `${spot.y}%`;
+        dot.setAttribute('aria-label', `${spot.title}: ${spot.text}`);
+
+        // label opens toward the middle of the photo
+        const tip = createEl('span', 'station-tip');
+        tip.setAttribute('aria-hidden', 'true');
+        if (spot.x > 50) tip.classList.add('station-tip--left');
+        tip.appendChild(createEl('b', '', `> ${spot.title}`));
+        tip.appendChild(document.createTextNode(spot.text));
+        dot.appendChild(tip);
+
+        stage.appendChild(dot);
+        return dot;
+      });
+
+      // tap toggles one label at a time; tapping elsewhere closes it
+      document.addEventListener('click', (e) => {
+        const hit = e.target.closest('.station-dot');
+        spots.forEach((dot) => {
+          dot.classList.toggle('is-open', dot === hit && !dot.classList.contains('is-open'));
+        });
+      });
+
+      win.appendChild(bar);
+      win.appendChild(stage);
+
+      if (imgCfg.tagline) {
+        win.appendChild(
+          createEl('figcaption', 'station-foot', `> ${imgCfg.tagline}`)
         );
       }
+
+      figure.appendChild(win);
 
       textCol.appendChild(figure);
 
@@ -1882,7 +2003,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const ratio = stationPhoto.naturalWidth / stationPhoto.naturalHeight;
         const maxW = stackCol.clientWidth - 32 - 150;
-        const w = Math.max(120, Math.min(h * ratio, maxW));
+        // the title bar and tagline take some of the height
+        const chrome =
+          stationFigure.offsetHeight -
+          stationFigure.querySelector('.station-stage').offsetHeight;
+        const w = Math.max(220, Math.min((h - chrome) * ratio, maxW));
 
         stationFigure.style.setProperty('--fig-w', Math.round(w) + 'px');
       };

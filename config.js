@@ -20,8 +20,16 @@ const config = {
     image: {
       src: "assets/images/projects/station.jpg",
       alt: "JP's workstation setup",
-      caption: "// the station",
-      position: "center 40%"
+      title: "the_station.jpg",
+      tagline: "skater by day, dev by night",
+      // x / y = position on the photo, in percent
+      hotspots: [
+        { x: 36, y: 9,    title: "daily rotation", text: "Cap collection" },
+        { x: 59, y: 33.5, title: "champion",       text: "Vans Go Skate Day" },
+        { x: 49, y: 42,   title: "work mode",      text: "Where the code happens" },
+        { x: 8,  y: 77,   title: "break time",     text: "Quick reps" },
+        { x: 88, y: 82.5, title: "champion 2017",  text: "Power slide, Go Skate Day" }
+      ]
     },
     terminal: {
       title: "about_me.txt",
@@ -171,7 +179,21 @@ const config = {
       description: "E-commerce with Supabase database, login/dashboard order tracking, GCash & Messenger integration, and Make.com AI chatbot.",
       link: "https://riparadise.netlify.app/",
       status: "live",
-      badge: ""
+      badge: "",
+      deck: "ecommerce"
+    },
+
+    {
+      title: "E-COMMERCE PLATFORM",
+      category: "LUXEIA ARCHIVE",
+      year: "",
+      image: "assets/images/projects/luxeia-archive.webp",
+      imageHover: "assets/images/projects/luxeia-archive-hover.webp",
+      description: "E-commerce store for designer handbags with shop-by-brand browsing, sold items archive, and order tracking.",
+      link: "https://luxeiaarchive.com/",
+      status: "live",
+      badge: "",
+      deck: "ecommerce"
     },
 
     {
@@ -183,7 +205,23 @@ const config = {
       description: "E-commerce with Google Sheets/Apps Script stock & reservation management, Cloudflare Captcha, and manual payment tracking.",
       link: "https://ultirepsph.com/",
       status: "live",
-      badge: ""
+      badge: "",
+      deck: "ecommerce"
+    },
+
+    {
+      title: "E-COMMERCE PLATFORM",
+      category: "BINDER FINDERS",
+      year: "",
+      image: "assets/images/projects/binder-finders.jpg",
+      imageHover: "assets/images/projects/binder-finders-hover.jpg",
+      description: "Rebuilt trading card store experience with payment integration, CMS-editable content, and extensive layout improvements.",
+      // ibalik kapag na-off na ang Vercel Deployment Protection:
+      // "https://www.binderfinders.com/"
+      link: "",
+      status: "live",
+      badge: "",
+      deck: "ecommerce"
     },
 
     {
@@ -195,7 +233,8 @@ const config = {
       description: "Affordable static e‑commerce with same‑day delivery.",
       link: "https://dsr3000phworld.com/",
       status: "live",
-      badge: ""
+      badge: "",
+      deck: "ecommerce"
     },
 
     {
@@ -207,7 +246,8 @@ const config = {
       description: "Integrated a content management system into an existing website, enabling the client to manage and update website content through an admin dashboard without editing code.",
       link: "https://www.alexandralynne.co/",
       status: "live",
-      badge: ""
+      badge: "",
+      deck: "web"
     },
 
     {
@@ -219,19 +259,21 @@ const config = {
       description: "Implemented client-requested website amendments, including content updates, responsive layout refinements, product page improvements, and image presentation enhancements.",
       link: "https://www.drinkaugusto.com/",
       status: "live",
-      badge: ""
+      badge: "",
+      deck: "web"
     },
 
     {
-      title: "INTERACTIVE 3D EXPERIENCE",
-      category: "JAPANESE KONBINI DEMO",
+      title: "WEBSITE LAYOUT ENHANCEMENTS",
+      category: "COLLECTOR'S PARADISE",
       year: "",
-      image: "assets/images/projects/konbini-interior.webp",
-      imageHover: "assets/images/projects/konbini-cashier.webp",
-      description: "Explorable Japanese convenience store demo with interactive products, add-to-cart flow, cashier checkout, and mobile-friendly controls built with React, Three.js, and React Three Fiber.",
-      link: "https://konbini-3d-demo.pages.dev/",
+      image: "assets/images/projects/collectors-paradise.webp",
+      imageHover: "assets/images/projects/collectors-paradise-hover.webp",
+      description: "Layout refinements for an Australian trading card events website.",
+      link: "https://www.collectorsparadise.au/",
       status: "live",
-      badge: ""
+      badge: "",
+      deck: "web"
     },
 
     {
@@ -243,7 +285,8 @@ const config = {
       description: "Corporate website for a medical supplies distributor featuring live inventory powered by Google Sheets/Apps Script, product quality & sourcing pages, FAQ, and sales inquiry flow. Focused on USA-sourced surgical sutures and hospital supplies.",
       link: "https://ethylox.com/",
       status: "live",
-      badge: ""
+      badge: "",
+      deck: "web"
     },
 
     {
@@ -255,7 +298,8 @@ const config = {
       description: "Recruitment agency website with dynamic job listings powered by Google Sheets/Apps Script. Features job openings, application flow, company credentials, and employer information for local and overseas Filipino workers.",
       link: "https://archwayintl.com.ph/",
       status: "live",
-      badge: ""
+      badge: "",
+      deck: "web"
     },
 
     {
@@ -267,7 +311,73 @@ const config = {
       description: "Personal finance and dividend investing education website featuring learning resources, financial tools, educational articles, and a responsive editorial design.",
       link: "https://armilavyfinance.com/",
       status: "live",
-      badge: ""
+      badge: "",
+      deck: "web"
+    },
+
+    {
+      title: "MOBILE WEB APP",
+      category: "SKATE APP PH",
+      year: "",
+      image: "assets/images/projects/skate-app.webp",
+      imageHover: "assets/images/projects/skate-app-hover.webp",
+      description: "Free app for Filipino skaters: Game of S.K.A.T.E., competition scoring, trick dice, spot hunting, and a pixel skating game.",
+      link: "https://skate-app-ph.pages.dev/",
+      status: "live",
+      badge: "",
+      deck: "demo"
+    },
+
+    {
+      title: "INTERACTIVE 3D EXPERIENCE",
+      category: "JAPANESE KONBINI DEMO",
+      year: "",
+      image: "assets/images/projects/konbini-interior.webp",
+      imageHover: "assets/images/projects/konbini-cashier.webp",
+      description: "Explorable Japanese convenience store demo with interactive products, add-to-cart flow, cashier checkout, and mobile-friendly controls built with React, Three.js, and React Three Fiber.",
+      link: "https://konbini-3d-demo.pages.dev/",
+      status: "live",
+      badge: "",
+      deck: "demo"
+    },
+
+    {
+      title: "PICKLE BALL",
+      category: "Web Application",
+      year: "",
+      image: "assets/images/projects/pickleball.webp",
+      imageHover: "assets/images/projects/pickleback.webp",
+      description: "Pickleball Custom Sytem with Open queue play",
+      link: "https://jp-pickleball-demo.netlify.app/",
+      status: "live",
+      badge: "",
+      deck: "demo"
+    },
+
+    {
+      title: "Point of Sale (POS) System",
+      category: "Web Application",
+      year: "",
+      image: "assets/images/projects/pos.webp",
+      imageHover: "assets/images/projects/back3.webp",
+      description: "Simple POS with sales, discounts, inventory tracking & database sync.",
+      link: "https://pos-sample-jparaiso.netlify.app/",
+      status: "live",
+      badge: "demo",
+      deck: "demo"
+    },
+
+    {
+      title: "TATTOO SHOP",
+      category: "Web Application",
+      year: "",
+      image: "assets/images/projects/tattoo.webp",
+      imageHover: "assets/images/projects/back4.webp",
+      description: "Tattoo shop demo with booking and client records.",
+      link: "https://tattoo-livedemo.netlify.app/",
+      status: "live",
+      badge: "",
+      deck: "demo"
     },
 
     {
@@ -307,42 +417,6 @@ const config = {
       status: "pending",
       badge: "",
       platform: "shopify"
-    },
-
-    {
-      title: "PICKLE BALL",
-      category: "Web Application",
-      year: "",
-      image: "assets/images/projects/pickleball.webp",
-      imageHover: "assets/images/projects/pickleback.webp",
-      description: "Pickleball Custom Sytem with Open queue play",
-      link: "https://jp-pickleball-demo.netlify.app/",
-      status: "live",
-      badge: ""
-    },
-
-    {
-      title: "TATTOO SHOP",
-      category: "Web Application",
-      year: "",
-      image: "assets/images/projects/tattoo.webp",
-      imageHover: "assets/images/projects/back4.webp",
-      description: "Tattoo shop demo with booking and client records.",
-      link: "https://tattoo-livedemo.netlify.app/",
-      status: "live",
-      badge: ""
-    },
-
-    {
-      title: "Point of Sale (POS) System",
-      category: "Web Application",
-      year: "",
-      image: "assets/images/projects/pos.webp",
-      imageHover: "assets/images/projects/back3.webp",
-      description: "Simple POS with sales, discounts, inventory tracking & database sync.",
-      link: "https://pos-sample-jparaiso.netlify.app/",
-      status: "live",
-      badge: "demo"
     }
 
   ],

@@ -3220,7 +3220,7 @@ ABOUT STATION IMAGE - DESKTOP (beside Tech Stack)
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 32px;
-    align-items: stretch;
+    align-items: start;
   }
 
   .about-stack .stack-title {
@@ -3230,30 +3230,8 @@ ABOUT STATION IMAGE - DESKTOP (beside Tech Stack)
   .about-stack .about-figure {
     grid-column: 2;
     grid-row: 2;
-    position: relative;
     margin: 0;
-    width: var(--fig-w, 240px);
-  }
-
-  .about-stack .about-figure-frame {
-    display: block;
-    position: absolute;
-    inset: 0;
-  }
-
-  .about-stack .about-figure-img {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    object-fit: cover;
-  }
-
-  .about-stack .about-figure-caption {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    white-space: nowrap;
+    width: var(--fig-w, 260px);
   }
 }
 
@@ -4064,5 +4042,272 @@ body.matrix-mode .shopify-bag {
   .service-title {
     padding-right: 76px;
     margin-bottom: 14px;
+  }
+}
+
+/* ========================================= */
+/* WORK DECKS (mobile only) */
+/* ========================================= */
+
+/* desktop: wrappers disappear, cards sit in the normal grid */
+.work-deck,
+.work-deck-track {
+  display: contents;
+}
+
+.work-deck-head,
+.work-deck-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+
+  #work-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  #work-grid .work-deck {
+    display: block;
+    min-width: 0;
+  }
+
+  .work-deck-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+
+  .work-deck-title {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .work-deck-count {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  #work-grid .work-deck-track {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .work-deck-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  #work-grid .work-deck-track > .work-item {
+    flex: 0 0 86%;
+    min-width: 0;
+    scroll-snap-align: start;
+    transform: none;
+  }
+
+  /* same picture height on every card */
+  #work-grid .work-deck-track .work-img-primary {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .work-deck-nav {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .work-deck-arrow {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+  }
+}
+
+/* ========================================= */
+/* PIXEL SKATER beside the contact socials   */
+/* negative top margin: jump room hangs above */
+/* the row, so the row keeps its height      */
+/* ========================================= */
+.contact-socials .contact-skater {
+  width: 72px;
+  height: 108px;
+  flex-shrink: 0;
+  margin: -84px 0 0 -4px;
+  align-self: flex-end;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ========================================= */
+/* THE STATION: terminal window + hotspots   */
+/* ========================================= */
+.station-win {
+  width: 100%;
+  background: #1A1916;
+  border: 1px solid #1A1916;
+  box-shadow: 8px 8px 0 var(--border);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.station-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 11px;
+  color: #E7E5E4;
+}
+
+.station-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff5f56;
+}
+
+.station-bar i:nth-child(2) { background: #ffbd2e; }
+.station-bar i:nth-child(3) { background: #27c93f; }
+.station-bar span { margin-left: 8px; }
+
+/* same shape as the photo, so the dots stay on their objects */
+.station-stage {
+  position: relative;
+  aspect-ratio: 2712 / 3977;
+}
+
+.station-stage .about-figure-frame {
+  display: block;
+  position: absolute;
+  inset: 0;
+  border: 0;
+}
+
+.station-stage .about-figure-img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+
+.station-foot {
+  padding: 10px 11px;
+  color: #3ddc84;
+}
+
+.station-foot::after {
+  content: '_';
+  animation: stationCursor 1s steps(1) infinite;
+}
+
+@keyframes stationCursor {
+  50% { opacity: 0; }
+}
+
+/* 36px tap target around a smaller dot */
+.station-dot {
+  position: absolute;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.station-dot::before {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: #FF5A1F;
+  border: 2px solid #fff;
+  animation: stationPulse 2s ease-out infinite;
+}
+
+@keyframes stationPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.6); }
+  100% { box-shadow: 0 0 0 11px rgba(255, 90, 31, 0); }
+}
+
+.station-dot.is-open,
+.station-dot:focus-visible {
+  z-index: 3;
+}
+
+.station-tip {
+  position: absolute;
+  top: 50%;
+  left: 30px;
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: 116px;
+  padding: 7px 9px;
+  background: #1A1916;
+  color: #F0EDE8;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+}
+
+.station-tip b {
+  display: block;
+  color: #3ddc84;
+  font-weight: 400;
+}
+
+.station-tip--left {
+  left: auto;
+  right: 30px;
+}
+
+.station-dot.is-open .station-tip,
+.station-dot:focus-visible .station-tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .station-dot:hover {
+    z-index: 3;
+  }
+
+  .station-dot:hover .station-tip {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (max-width: 768px) {
+  .about-figure .station-win {
+    max-width: 340px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station-dot::before,
+  .station-foot::after {
+    animation: none;
   }
 }
