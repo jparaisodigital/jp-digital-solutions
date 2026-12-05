@@ -3913,9 +3913,9 @@ body.matrix-mode .shopify-bag {
 
 /* ========================================= */
 /* COMPACT CONTACT + STICKY REVEAL (all sizes) */
-/* sticky only when the whole block fits the  */
-/* screen (JS toggles .is-sticky), otherwise  */
-/* it flows normally so nothing gets cut off. */
+/* JS adds .is-sticky and sets "bottom" so a  */
+/* block taller than the screen still reveals */
+/* without anything getting cut off.          */
 /* ========================================= */
 
 .footer-reveal {
@@ -4055,8 +4055,8 @@ body.matrix-mode .shopify-bag {
   display: contents;
 }
 
-.work-deck-head,
-.work-deck-nav {
+.work-deck-title,
+.work-deck .shopify-controls {
   display: none;
 }
 
@@ -4073,28 +4073,28 @@ body.matrix-mode .shopify-bag {
     min-width: 0;
   }
 
-  .work-deck-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 12px;
-  }
-
   .work-deck-title {
+    display: block;
+    margin-bottom: 12px;
     font-size: 13px;
     letter-spacing: 2px;
     text-transform: uppercase;
   }
 
-  .work-deck-count {
-    font-size: 12px;
-    color: var(--text-muted);
+  /* controls: same look as the Shopify slider */
+  .work-deck .shopify-controls {
+    display: flex;
+    margin-top: 20px;
+  }
+
+  .work-deck.shopify--no-scroll .shopify-controls {
+    display: none;
   }
 
   #work-grid .work-deck-track {
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: stretch;
+    gap: 16px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain;
@@ -4112,28 +4112,28 @@ body.matrix-mode .shopify-bag {
     transform: none;
   }
 
+  /* keep the + button level with the first title line */
+  #work-grid .work-deck-track .work-title-row {
+    align-items: flex-start;
+  }
+
+  /* room for three title lines, so every box is the same height */
+  #work-grid .work-deck-track .work-title {
+    line-height: 1.25;
+    min-height: 3.75em;
+  }
+
+  /* long client names wrap to two lines; reserve both */
+  #work-grid .work-deck-track .work-meta {
+    line-height: 1.5;
+    min-height: 3em;
+  }
+
   /* same picture height on every card */
   #work-grid .work-deck-track .work-img-primary {
     aspect-ratio: 16 / 9;
     object-fit: cover;
     object-position: top center;
-  }
-
-  .work-deck-nav {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 12px;
-  }
-
-  .work-deck-arrow {
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 16px;
-    cursor: pointer;
   }
 }
 
@@ -4309,5 +4309,19 @@ body.matrix-mode .shopify-bag {
   .station-dot::before,
   .station-foot::after {
     animation: none;
+  }
+}
+
+/* ========================================= */
+/* MOBILE: contact form above the reveal     */
+/* ========================================= */
+@media (max-width: 768px) {
+  .contact-flow {
+    padding: 28px 0 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .contact-flow .section-label {
+    margin-bottom: 24px;
   }
 }

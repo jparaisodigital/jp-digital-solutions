@@ -1387,51 +1387,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const buildWorkDeck = (label, list) => {
     const deck = createEl('div', 'work-deck');
-    const head = createEl('div', 'work-deck-head');
-    const count = createEl('span', 'work-deck-count', `1 / ${list.length}`);
     const track = createEl('div', 'work-deck-track');
-    const nav = createEl('div', 'work-deck-nav');
+    const controls = createEl('div', 'shopify-controls');
+    const dotsWrap = createEl('div', 'shopify-dots');
 
-    head.appendChild(createEl('h3', 'work-deck-title', label));
-    head.appendChild(count);
+    const arrow = (side, symbol, word) => {
+      const btn = createEl('button', `shopify-arrow shopify-arrow--${side}`, symbol);
+      btn.type = 'button';
+      btn.setAttribute('aria-label', `${word} ${label} project`);
+      return btn;
+    };
+
+    const prev = arrow('prev', '\u2190', 'Previous');
+    const next = arrow('next', '\u2192', 'Next');
+
+    dotsWrap.setAttribute('role', 'group');
+    dotsWrap.setAttribute('aria-label', `${label} projects`);
 
     const cards = list.map(buildWorkItem);
     cards.forEach(card => track.appendChild(card));
 
-    const maxScroll = () => track.scrollWidth - track.clientWidth;
+    controls.appendChild(prev);
+    controls.appendChild(dotsWrap);
+    controls.appendChild(next);
 
-    const cardLeft = (i) =>
-    Math.min(cards[i].offsetLeft - cards[0].offsetLeft, maxScroll());
+    deck.appendChild(createEl('h3', 'work-deck-title', label));
+    deck.appendChild(track);
+    deck.appendChild(controls);
 
-    const current = () => {
-      let best = 0;
-      cards.forEach((card, i) => {
-        if (
-          Math.abs(cardLeft(i) - track.scrollLeft) <
-          Math.abs(cardLeft(best) - track.scrollLeft)
-        ) best = i;
-      });
-      return best;
-    };
-
-    const go = (step) => {
-      // wraps around at both ends
-      const i = (current() + step + cards.length) % cards.length;
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      track.scrollTo({ left: cardLeft(i), behavior: reduce ? 'auto' : 'smooth' });
-    };
-
-    [[-1, '\u2190', 'Previous'], [1, '\u2192', 'Next']].forEach(([step, arrow, word]) => {
-      const btn = createEl('button', 'work-deck-arrow', arrow);
-      btn.type = 'button';
-      btn.setAttribute('aria-label', `${word} ${label} project`);
-      btn.addEventListener('click', () => go(step));
-      nav.appendChild(btn);
+    initSlider({
+      root: deck,
+      viewport: track,
+      cards,
+      prev,
+      next,
+      dotsWrap,
+      itemName: 'project'
     });
-
-    track.addEventListener('scroll', () => {
-      count.textContent = `${current() + 1} / ${cards.length}`;
-    }, { passive: true });
 
     // reveal the whole deck together, so swiped-to cards are never blank
     if ('IntersectionObserver' in window) {
@@ -1444,10 +1436,86 @@ document.addEventListener('DOMContentLoaded', () => {
       reveal.observe(track);
     }
 
-    deck.appendChild(head);
-    deck.appendChild(track);
-    deck.appendChild(nav);
     return deck;
+  };
+
+  // --- card slider (shared by shopify + mobile work decks) ---
+  const initSlider = ({ root, viewport, cards, prev, next, dotsWrap, itemName }) => {
+    const reduceMotion =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const cardLeft = (card) => card.offsetLeft - cards[0].offsetLeft;
+
+    const scrollToCard = (i) => {
+      const card =
+      cards[Math.max(0, Math.min(cards.length - 1, i))];
+
+      viewport.scrollTo({
+        left: cardLeft(card),
+        behavior: reduceMotion ? 'auto' : 'smooth'
+      });
+    };
+
+    const dots =
+    cards.map((card, i) => {
+      const dot =
+      createEl('button', 'shopify-dot');
+
+      dot.type = 'button';
+      dot.setAttribute(
+        'aria-label',
+        `Show ${itemName} ${i + 1} of ${cards.length}`
+      );
+
+      dot.addEventListener('click', () => scrollToCard(i));
+      dotsWrap.appendChild(dot);
+      return dot;
+    });
+
+    // index of the card closest to the left edge of the row
+    const currentIndex = () => {
+      const x = viewport.scrollLeft;
+      let best = 0;
+
+      cards.forEach((card, i) => {
+        if (
+          Math.abs(cardLeft(card) - x) <
+          Math.abs(cardLeft(cards[best]) - x)
+        ) best = i;
+      });
+
+      return best;
+    };
+
+    const update = () => {
+      const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+      const atStart = viewport.scrollLeft <= 2;
+      const atEnd = viewport.scrollLeft >= maxScroll - 2;
+      const i = atStart ? 0 : atEnd ? cards.length - 1 : currentIndex();
+
+      dots.forEach((dot, n) => {
+        dot.classList.toggle('is-active', n === i);
+        dot.setAttribute('aria-current', n === i ? 'true' : 'false');
+      });
+
+      prev.disabled = atStart;
+      next.disabled = atEnd;
+
+      // hidden or not laid out yet: leave the controls alone
+      root.classList.toggle(
+        'shopify--no-scroll',
+        viewport.clientWidth > 0 && maxScroll <= 2
+      );
+    };
+
+    prev.addEventListener('click', () => scrollToCard(currentIndex() - 1));
+    next.addEventListener('click', () => scrollToCard(currentIndex() + 1));
+    viewport.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+
+    // wait until the cards are on the page
+    requestAnimationFrame(update);
+    setTimeout(update, 300);
   };
 
   // --- shopify stores (marquee + mobile carousel) ---
@@ -1506,110 +1574,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // horizontal scroll row (desktop + mobile): arrows + dots drive native scroll
-    const prev =
-    section.querySelector('.shopify-arrow--prev');
-    
-    const next =
-    section.querySelector('.shopify-arrow--next');
-    
-    const dotsWrap =
-    section.querySelector('.shopify-dots');
-    
-    const viewport =
-    section.querySelector('.shopify-viewport');
-    
-    const cards =
-    Array.from(grid.children);
-    
-    const reduceMotion =
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    
-    const scrollToCard = (i) => {
-      const card =
-      cards[Math.max(0, Math.min(cards.length - 1, i))];
-      
-      viewport.scrollTo({
-        left: card.offsetLeft - grid.offsetLeft,
-        behavior: reduceMotion ? 'auto' : 'smooth'
-      });
-    };
-    
-    const dots =
-    cards.map((card, i) => {
-      const dot =
-      createEl('button', 'shopify-dot');
-      
-      dot.type = 'button';
-      dot.setAttribute(
-        'aria-label',
-        `Show store ${i + 1} of ${cards.length}`
-      );
-      
-      dot.addEventListener('click', () => scrollToCard(i));
-      dotsWrap.appendChild(dot);
-      return dot;
+    initSlider({
+      root: section,
+      viewport: section.querySelector('.shopify-viewport'),
+      cards: Array.from(grid.children),
+      prev: section.querySelector('.shopify-arrow--prev'),
+      next: section.querySelector('.shopify-arrow--next'),
+      dotsWrap: section.querySelector('.shopify-dots'),
+      itemName: 'store'
     });
-    
-    // index of the card closest to the left edge of the row
-    const currentIndex = () => {
-      const x =
-      viewport.scrollLeft;
-      
-      let best = 0;
-      
-      cards.forEach((card, i) => {
-        const d =
-        Math.abs((card.offsetLeft - grid.offsetLeft) - x);
-        
-        const bestD =
-        Math.abs((cards[best].offsetLeft - grid.offsetLeft) - x);
-        
-        if (d < bestD) best = i;
-      });
-      
-      return best;
-    };
-    
-    const update = () => {
-      const maxScroll =
-      viewport.scrollWidth - viewport.clientWidth;
-      
-      const atStart =
-      viewport.scrollLeft <= 2;
-      
-      const atEnd =
-      viewport.scrollLeft >= maxScroll - 2;
-      
-      const i =
-      atEnd ? cards.length - 1 : currentIndex();
-      
-      dots.forEach((dot, n) => {
-        dot.classList.toggle('is-active', n === i);
-        dot.setAttribute('aria-current', n === i ? 'true' : 'false');
-      });
-      
-      prev.disabled = atStart;
-      next.disabled = atEnd;
-      
-      section.classList.toggle(
-        'shopify--no-scroll',
-        maxScroll <= 2
-      );
-    };
-    
-    prev.addEventListener('click', () => {
-      scrollToCard(currentIndex() - 1);
-    });
-    
-    next.addEventListener('click', () => {
-      scrollToCard(currentIndex() + 1);
-    });
-    
-    viewport.addEventListener('scroll', update, { passive: true });
-    
-    window.addEventListener('resize', update);
-    
-    update();
   };
 
   // --- sticky contact reveal: only when the whole block fits the screen ---
@@ -1620,14 +1593,66 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!reveal) return;
 
+    // Mobile: the form scrolls normally at the end of the page content, so it
+    // is never covered. Only the contact info + footer are revealed.
+    const contact = reveal.querySelector('#contact');
+    const siteContent = document.querySelector('.site-content');
+    const label = contact && contact.querySelector('.section-label');
+    const form = contact && contact.querySelector('.contact-form');
+    const mobileMQ = window.matchMedia('(max-width: 768px)');
+
+    const formSection = createEl('section', 'section contact-flow');
+    const formWrap = createEl('div', 'container');
+    formSection.appendChild(formWrap);
+
+    const placeForm = () => {
+      if (!siteContent || !label || !form) return;
+
+      if (mobileMQ.matches) {
+        formWrap.append(label, form);
+        siteContent.appendChild(formSection);
+      } else if (formSection.isConnected) {
+        contact.querySelector('.container').prepend(label);
+        contact.querySelector('#contact-content').appendChild(form);
+        formSection.remove();
+      }
+    };
+
+    mobileMQ.addEventListener('change', placeForm);
+    placeForm();
+
+    // Taller than the screen? A negative bottom pins its TOP instead, and the
+    // rest scrolls in normally, so the reveal works and nothing is cut off.
     const check = () => {
-      reveal.classList.toggle(
-        'is-sticky',
-        reveal.offsetHeight <= window.innerHeight
-      );
+      reveal.style.bottom =
+      `${Math.min(0, window.innerHeight - reveal.offsetHeight)}px`;
+
+      reveal.classList.add('is-sticky');
     };
 
     window.addEventListener('resize', check);
+
+    // A stuck sticky block looks "already on screen" to the browser, so
+    // "#contact" links must aim at where the page content ends instead.
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href="#contact"]');
+      const content = document.querySelector('.site-content');
+      if (!link || !content) return;
+
+      e.preventDefault();
+      history.pushState(null, '', '#contact');
+
+      // wait a tick so the mobile menu can close first
+      setTimeout(() => {
+        // mobile: go to the form; desktop: to where the reveal starts
+        const edge =
+        formSection.isConnected
+        ? formSection.getBoundingClientRect().top - 60
+        : content.getBoundingClientRect().bottom;
+
+        window.scrollTo({ top: edge + window.scrollY });
+      }, 0);
+    });
 
     if ('ResizeObserver' in window) {
       new ResizeObserver(check).observe(reveal);
@@ -2149,6 +2174,23 @@ const initContactPanel = () => {
   );
   
   observer.observe(playground);
+
+  // phones: the panel would sit on top of the form, so close it there
+  // (the form is rendered later, hence the timeout)
+  setTimeout(() => {
+    const form = document.getElementById('contact-form');
+    if (!form) return;
+
+    new IntersectionObserver((entries) => {
+      if (
+        window.matchMedia('(max-width: 768px)').matches &&
+        entries.some(entry => entry.isIntersecting)
+      ) {
+        hasShown = true;
+        hidePanel();
+      }
+    }).observe(form);
+  }, 0);
 };
 
 initContactPanel();
