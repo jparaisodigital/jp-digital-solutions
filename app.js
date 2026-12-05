@@ -2401,13 +2401,10 @@ initContactPanel();
   
   // --- footer ---
   const renderFooter = () => {
-    const year =
-    new Date().getFullYear();
-    
     document.querySelector(
       '.footer-text'
     ).textContent =
-    `© ${year} ${config.site.name}. All rights reserved.`;
+    `© ${config.site.name}. All rights reserved.`;
   };
   
   // --- scroll reveal ---
