@@ -1829,7 +1829,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       frame.appendChild(photo);
 
-      // terminal window: title bar, photo with hotspots, tagline
+      // terminal window: title bar, photo, tagline
       const win = createEl('div', 'station-win');
       const bar = createEl('div', 'station-bar');
       bar.innerHTML = '<i></i><i></i><i></i>';
@@ -1837,33 +1837,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const stage = createEl('div', 'station-stage');
       stage.appendChild(frame);
-
-      const spots = (imgCfg.hotspots || []).map((spot) => {
-        const dot = createEl('button', 'station-dot');
-        dot.type = 'button';
-        dot.style.left = `${spot.x}%`;
-        dot.style.top = `${spot.y}%`;
-        dot.setAttribute('aria-label', `${spot.title}: ${spot.text}`);
-
-        // label opens toward the middle of the photo
-        const tip = createEl('span', 'station-tip');
-        tip.setAttribute('aria-hidden', 'true');
-        if (spot.x > 50) tip.classList.add('station-tip--left');
-        tip.appendChild(createEl('b', '', `> ${spot.title}`));
-        tip.appendChild(document.createTextNode(spot.text));
-        dot.appendChild(tip);
-
-        stage.appendChild(dot);
-        return dot;
-      });
-
-      // tap toggles one label at a time; tapping elsewhere closes it
-      document.addEventListener('click', (e) => {
-        const hit = e.target.closest('.station-dot');
-        spots.forEach((dot) => {
-          dot.classList.toggle('is-open', dot === hit && !dot.classList.contains('is-open'));
-        });
-      });
 
       win.appendChild(bar);
       win.appendChild(stage);

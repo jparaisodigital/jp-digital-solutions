@@ -4153,7 +4153,7 @@ body.matrix-mode .shopify-bag {
 }
 
 /* ========================================= */
-/* THE STATION: terminal window + hotspots   */
+/* THE STATION: terminal window             */
 /* ========================================= */
 .station-win {
   width: 100%;
@@ -4218,87 +4218,6 @@ body.matrix-mode .shopify-bag {
   50% { opacity: 0; }
 }
 
-/* 36px tap target around a smaller dot */
-.station-dot {
-  position: absolute;
-  z-index: 2;
-  width: 36px;
-  height: 36px;
-  margin: -18px 0 0 -18px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.station-dot::before {
-  content: '';
-  position: absolute;
-  inset: 11px;
-  border-radius: 50%;
-  background: #FF5A1F;
-  border: 2px solid #fff;
-  animation: stationPulse 2s ease-out infinite;
-}
-
-@keyframes stationPulse {
-  0%   { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.6); }
-  100% { box-shadow: 0 0 0 11px rgba(255, 90, 31, 0); }
-}
-
-.station-dot.is-open,
-.station-dot:focus-visible {
-  z-index: 3;
-}
-
-.station-tip {
-  position: absolute;
-  top: 50%;
-  left: 30px;
-  transform: translateY(-50%);
-  width: max-content;
-  max-width: 116px;
-  padding: 7px 9px;
-  background: #1A1916;
-  color: #F0EDE8;
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 11px;
-  line-height: 1.45;
-  text-align: left;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-  pointer-events: none;
-}
-
-.station-tip b {
-  display: block;
-  color: #3ddc84;
-  font-weight: 400;
-}
-
-.station-tip--left {
-  left: auto;
-  right: 30px;
-}
-
-.station-dot.is-open .station-tip,
-.station-dot:focus-visible .station-tip {
-  opacity: 1;
-  visibility: visible;
-}
-
-@media (hover: hover) {
-  .station-dot:hover {
-    z-index: 3;
-  }
-
-  .station-dot:hover .station-tip {
-    opacity: 1;
-    visibility: visible;
-  }
-}
-
 @media (max-width: 768px) {
   .about-figure .station-win {
     max-width: 340px;
@@ -4306,7 +4225,6 @@ body.matrix-mode .shopify-bag {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .station-dot::before,
   .station-foot::after {
     animation: none;
   }
@@ -4324,4 +4242,20 @@ body.matrix-mode .shopify-bag {
   .contact-flow .section-label {
     margin-bottom: 24px;
   }
+}
+
+/* ========================================= */
+/* REVEAL EDGE: soft shadow under the page    */
+/* content (form on mobile, playground on     */
+/* desktop) so the footer sliding out from    */
+/* underneath is easy to notice.              */
+/* ========================================= */
+.site-content {
+  box-shadow: 0 16px 18px -8px rgba(26, 25, 22, 0.38);
+}
+
+body.matrix-mode .site-content {
+  box-shadow:
+    0 16px 22px -8px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(120, 255, 160, 0.12);
 }

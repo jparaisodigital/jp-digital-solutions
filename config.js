@@ -21,15 +21,7 @@ const config = {
       src: "assets/images/projects/station.jpg",
       alt: "JP's workstation setup",
       title: "the_station.jpg",
-      tagline: "skater by day, dev by night",
-      // x / y = position on the photo, in percent
-      hotspots: [
-        { x: 36, y: 9,    title: "daily rotation", text: "Cap collection" },
-        { x: 59, y: 33.5, title: "champion",       text: "Vans Go Skate Day" },
-        { x: 49, y: 42,   title: "work mode",      text: "Where the code happens" },
-        { x: 8,  y: 77,   title: "break time",     text: "Quick reps" },
-        { x: 88, y: 82.5, title: "champion 2017",  text: "Power slide, Go Skate Day" }
-      ]
+      tagline: "where the code gets written"
     },
     terminal: {
       title: "about_me.txt",
