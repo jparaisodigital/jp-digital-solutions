@@ -142,24 +142,28 @@ const config = {
   // --- SERVICES ---
   services: [
     {
-      title: "Web Development",
-      desc: "Fast, responsive, and scalable web applications built with modern technologies."
+      scene: "world",
+      title: "Let customers walk into your shop",
+      desc: "Real 3D in the browser. Look around, pick up products and check out at the cashier."
     },
     {
-      title: "UI/UX Design",
-      desc: "Clean, intuitive interfaces designed for optimal user experience."
+      scene: "orders",
+      title: "Stores that take orders for you",
+      desc: "Every order lands in your own dashboard, so nothing gets lost in the chat."
     },
     {
-      title: "Backend Systems",
-      desc: "Robust APIs, database architecture, and server-side solutions."
+      scene: "edit",
+      title: "Sites you can edit yourself",
+      desc: "Change text, prices and photos yourself from a simple admin page. No code needed."
     },
     {
-      title: "Full Stack Solutions",
-      desc: "End-to-end development from concept to deployment."
+      scene: "sheet",
+      title: "Stock and listings from a spreadsheet",
+      desc: "Update a Google Sheet and your site updates with it. No developer needed."
     }
   ],
-  
-  // --- PROJECTS ---
+
+    // --- PROJECTS ---
   projects: [
 
     {
@@ -192,7 +196,7 @@ const config = {
       title: "E-COMMERCE PLATFORM",
       category: "ULTI REPS",
       year: "",
-      image: "assets/images/projects/ultireps.png",
+      image: "assets/images/projects/ultireps.jpg",
       imageHover: "assets/images/projects/back5.webp",
       description: "E-commerce with Google Sheets/Apps Script stock & reservation management, Cloudflare Captcha, and manual payment tracking.",
       link: "https://ultirepsph.com/",

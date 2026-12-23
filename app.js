@@ -21,8 +21,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const MESSENGER_URL = 'https://m.me/jommel.paraisotumbokon';
     const MAX_BOT_REPLIES = 5;
     const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
-    let botReplyCount = 0;
+    const COOLDOWN_MS = 3000;
+    const MAX_CHARS = 300;
+    let botReplyCount = Number(sessionStorage.getItem('jp_bot_replies')) || 0;
     let handoffShown = false;
+    let lastSentAt = 0;
+    input.maxLength = MAX_CHARS;
     
     // Show chat head after 10 seconds
     setTimeout(() => {
@@ -237,7 +241,11 @@ document.addEventListener('DOMContentLoaded', () => {
       
       if (!text) return;
       
-      addMessage(text, 'user');
+      // rate limit: one message every few seconds
+      if (Date.now() - lastSentAt < COOLDOWN_MS) return;
+      lastSentAt = Date.now();
+      
+      addMessage(text.slice(0, MAX_CHARS), 'user');
       
       input.value = '';
       input.disabled = true;
@@ -253,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
           },
           
           body: JSON.stringify({
-            message: text
+            message: text.slice(0, MAX_CHARS)
           })
         });
         
@@ -281,6 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
         addMessage(reply, 'bot');
         
         botReplyCount++;
+        sessionStorage.setItem('jp_bot_replies', String(botReplyCount));
         
         if (botReplyCount >= MAX_BOT_REPLIES) {
           showMessengerHandoff();
@@ -1011,74 +1020,207 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
   
-  // --- services ---
+  // --- services: live demo + plain-language lines ---
   const renderServices = () => {
-    const grid =
-    document.getElementById(
-      'services-grid'
-    );
-    
-    config.services.forEach(
-      (service, index) => {
-        
-        const item =
-        createEl(
-          'div',
-          'service-item'
+    const root = document.getElementById('services-grid');
+    if (!root) return;
+
+    const demo = createEl('div', 'svc-demo');
+    demo.dataset.scene = config.services[0].scene;
+    demo.innerHTML = `
+      <div class="svc-browser">
+        <div class="svc-bar"><i></i><i></i><i></i><span>yourshop.com</span></div>
+        <div class="svc-page">
+          <div class="svc-nav"><b class="svc-name"></b><small>Cart (2)</small></div>
+          <div class="svc-hero"><h3>Fresh stock, every morning.</h3><p>Order by 3pm, ships today.</p></div>
+          <div class="svc-products">
+            <div><span class="svc-sw" style="background:#F2B632"></span>Coffee Beans<em>$18</em><u class="svc-stock" data-n="12"></u></div>
+            <div><span class="svc-sw" style="background:#C8372D"></span>Canvas Tote<em>$24</em><u class="svc-stock" data-n="4"></u></div>
+            <div><span class="svc-sw" style="background:#3E7B4F"></span>Soap Bar<em>$9</em><u class="svc-stock is-out" data-n="0"></u></div>
+          </div>
+          <div class="svc-orders">
+            <span class="svc-orders-title">Orders</span>
+            <p><b>#1042</b> Coffee Beans x2<em>new</em></p>
+            <p><b>#1041</b> Soap Bar x1<em>paid</em></p>
+          </div>
+          <div class="svc-sheet"><span>Google Sheet</span> stock updates the page</div>
+          <div class="svc-embed">
+            <img class="svc-embed-poster" src="assets/images/projects/konbini-interior.webp" alt="Inside a 3D Japanese convenience store" loading="lazy">
+            <button type="button" class="svc-embed-enter">Enter the store <span aria-hidden="true">&rarr;</span></button>
+            <button type="button" class="svc-embed-close" aria-label="Close the 3D store">&times; Close</button>
+            <a class="svc-embed-open" href="https://konbini-3d-demo.pages.dev/" target="_blank" rel="noopener">Open in new tab</a>
+            <div class="svc-embed-bar"><span class="svc-guide-desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to walk <i>/</i> drag to look <i>/</i> click products</span><span class="svc-guide-touch">Joystick to walk <i>/</i> drag to look <i>/</i> tap products</span><a class="svc-embed-bar-link" href="https://konbini-3d-demo.pages.dev/" target="_blank" rel="noopener">Open in new tab</a></div>
+          </div>
+        </div>
+      </div>
+      <p class="svc-guide"><span class="svc-guide-desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to walk <i>/</i> drag to look <i>/</i> click products</span><span class="svc-guide-touch">Joystick to walk <i>/</i> drag to look <i>/</i> tap products</span></p>
+      <label class="svc-field">
+        <span>Your shop name</span>
+        <input type="text" value="Maple & Co." maxlength="28" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="svc-hint">Type above. The page changes as you type, same as the editor you get.</p>`;
+
+    const nameEl = demo.querySelector('.svc-name');
+    const input = demo.querySelector('input');
+    const sync = () => { nameEl.textContent = input.value.trim() || 'Your shop'; };
+    input.addEventListener('input', sync);
+    sync();
+
+    const list = createEl('div', 'svc-list');
+    const rows = config.services.map((service, i) => {
+      const row = createEl('button', 'svc-row');
+      row.type = 'button';
+      row.appendChild(createEl('span', 'svc-row-title', service.title));
+      row.appendChild(createEl('span', 'svc-row-desc', service.desc));
+      list.appendChild(row);
+      row.addEventListener('click', () => { stopAuto(); select(i); });
+      row.addEventListener('mouseenter', () => {
+        if (window.matchMedia('(hover: hover)').matches) { stopAuto(); select(i); }
+      });
+      return row;
+    });
+
+    let current = 0;
+    const select = (i) => {
+      current = i;
+      demo.dataset.scene = config.services[i].scene;
+      rows.forEach((r, n) => r.classList.toggle('is-active', n === i));
+    };
+    select(0);
+
+    // gently cycle through the lines until the visitor takes over
+    let timer = null;
+    const stopAuto = () => { clearInterval(timer); timer = null; stopped = true; };
+    let stopped = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const startAuto = () => {
+      if (stopped || timer) return;
+      timer = setInterval(() => select((current + 1) % rows.length), 4500);
+    };
+    input.addEventListener('focus', stopAuto);
+
+    // 3D store: poster first, the real thing loads only on request
+    const EMBED_URL = 'https://konbini-3d-demo.pages.dev/';
+    const embed = demo.querySelector('.svc-embed');
+    const urlBar = demo.querySelector('.svc-bar span');
+    const isPhone = () => window.matchMedia('(max-width: 768px)').matches;
+    let frame = null;
+
+    // on phones the open store moves to <body>, above the nav and every
+    // stacking context of the page, then returns to its place on close
+    const home = { parent: embed.parentElement, next: embed.nextSibling };
+    const dock = () => {
+      if (embed.parentElement !== home.parent) home.parent.insertBefore(embed, home.next);
+    };
+
+    const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let backdrop = null;
+    let closing = false;
+
+    // transform that maps the open panel onto another rect (compositor-only, so it stays smooth)
+    const toRect = (from, to) => {
+      const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+      const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+      return `translate(${dx}px, ${dy}px) scale(${to.width / from.width}, ${to.height / from.height})`;
+    };
+
+    const finishClose = () => {
+      // drop leftover animations (fill: forwards) so the next open starts clean
+      embed.getAnimations().forEach((an) => { an.onfinish = null; an.oncancel = null; an.cancel(); });
+      embed.classList.remove('is-live', 'is-full', 'is-wide', 'is-opening', 'is-ready');
+      document.body.classList.remove('svc-locked');
+      if (backdrop) { backdrop.remove(); backdrop = null; }
+      dock();
+      closing = false;
+    };
+
+    const closeEmbed = () => {
+      if (closing) return;
+      if (frame) { frame.remove(); frame = null; }
+      embed.classList.remove('is-ready');
+      if (embed.classList.contains('is-wide') && !reduceMotion) {
+        closing = true;
+        const open = embed.getBoundingClientRect();
+        embed.classList.add('is-opening');
+        if (backdrop) backdrop.classList.add('is-out');
+        const anim = embed.animate(
+          [{ transform: 'none' }, { transform: toRect(open, home.parent.getBoundingClientRect()) }],
+          { duration: 360, easing: EASE, fill: 'forwards' }
         );
-        
-        const title =
-        createEl(
-          'h3',
-          'service-title',
-          service.title
-        );
-        
-        const desc =
-        createEl(
-          'p',
-          'service-desc',
-          service.desc
-        );
-        
-        const content =
-        createEl(
-          'div',
-          'service-content'
-        );
-        
-        content.appendChild(title);
-        content.appendChild(desc);
-        
-        item.appendChild(content);
-        
-        const glyph =
-        createEl(
-          'div',
-          'service-glyph'
-        );
-        
-        if (index === 0) {
-          glyph.innerHTML =
-          '<span class="glyph-code"></span>';
-        }
-        else if (index === 1) {
-          glyph.innerHTML =
-          '<span class="glyph-ui"></span>';
-        }
-        else if (index === 2) {
-          glyph.innerHTML =
-          '<span class="glyph-network"></span>';
-        }
-        else if (index === 3) {
-          glyph.innerHTML =
-          '<span class="glyph-stack"></span>';
-        }
-        
-        item.appendChild(glyph);
-        grid.appendChild(item);
+        anim.onfinish = finishClose;
+        anim.oncancel = finishClose;
+        return;
       }
-    );
+      finishClose();
+    };
+
+    // the heavy 3D loads only once the panel is in place, then fades over the poster
+    const loadStore = () => {
+      frame = document.createElement('iframe');
+      frame.src = EMBED_URL;
+      frame.title = 'Interactive 3D Japanese convenience store';
+      frame.allow = 'fullscreen; accelerometer; gyroscope';
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups');
+      frame.addEventListener('load', () => embed.classList.add('is-ready'), { once: true });
+      embed.insertBefore(frame, embed.firstChild);
+    };
+
+    const openEmbed = () => {
+      stopAuto();
+      if (frame || closing) return;
+      const phone = isPhone();
+      const start = embed.getBoundingClientRect();
+      document.body.classList.add('svc-locked');
+      embed.classList.add('is-live', phone ? 'is-full' : 'is-wide');
+
+      if (phone) {
+        document.body.appendChild(embed);
+        loadStore();
+        return;
+      }
+
+      // desktop: the screen grows into a large centred panel, not the whole monitor
+      backdrop = createEl('div', 'svc-backdrop');
+      backdrop.addEventListener('click', closeEmbed);
+      document.body.appendChild(backdrop);
+      document.body.appendChild(embed);
+
+      if (reduceMotion) { loadStore(); return; }
+
+      embed.classList.add('is-opening');
+      const anim = embed.animate(
+        [{ transform: toRect(embed.getBoundingClientRect(), start) }, { transform: 'none' }],
+        { duration: 560, easing: EASE }
+      );
+      anim.onfinish = () => {
+        embed.classList.remove('is-opening');
+        if (embed.classList.contains('is-live')) loadStore();
+      };
+    };
+
+    embed.querySelector('.svc-embed-enter').addEventListener('click', openEmbed);
+    embed.querySelector('.svc-embed-close').addEventListener('click', closeEmbed);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && (embed.classList.contains('is-full') || embed.classList.contains('is-wide'))) closeEmbed();
+    });
+    // leaving the 3D line unloads it so nothing keeps running in the background
+    const syncEmbed = () => {
+      const world = demo.dataset.scene === 'world';
+      urlBar.textContent = world ? 'konbini-3d-demo.pages.dev' : 'yourshop.com';
+      if (!world) closeEmbed();
+    };
+    new MutationObserver(syncEmbed).observe(demo, { attributes: true, attributeFilter: ['data-scene'] });
+    syncEmbed();
+
+    root.appendChild(demo);
+    root.appendChild(list);
+
+    new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) startAuto();
+        else { clearInterval(timer); timer = null; }
+      });
+    }, { threshold: 0.4 }).observe(root);
   };
   
   // --- work card builder (shared by work + shopify sections) ---
@@ -2320,6 +2462,15 @@ initContactPanel();
             </option>
     
           </select>
+    
+          <input
+            type="text"
+            name="_gotcha"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+            style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"
+          >
     
           <textarea
             name="message"
@@ -4004,6 +4155,27 @@ document.addEventListener(
     const form =
     e.target;
     
+    const statusEl = document.getElementById('contact-status');
+    const FORM_COOLDOWN_MS = 60000;
+    const last = Number(localStorage.getItem('jp_last_inquiry')) || 0;
+    
+    // bots: hidden field filled, or submitted within 3s of page load
+    const isBot =
+    form.elements._gotcha.value !== '' ||
+    performance.now() < 3000;
+    
+    if (!isBot && Date.now() - last < FORM_COOLDOWN_MS) {
+      statusEl.textContent = 'Please wait a minute before sending another message.';
+      return;
+    }
+    
+    // bots get a fake success and nothing is sent
+    if (isBot) {
+      form.reset();
+      statusEl.textContent = "Project inquiry sent successfully. I'll get back to you within 24 hours.";
+      return;
+    }
+    
     const button =
     document.getElementById(
       'contact-submit'
@@ -4046,6 +4218,8 @@ document.addEventListener(
       );
       
       if (!response.ok) throw new Error(`Formspree HTTP ${response.status}`);
+
+      localStorage.setItem('jp_last_inquiry', String(Date.now()));
 
       if (response.ok) {
         form.reset();
