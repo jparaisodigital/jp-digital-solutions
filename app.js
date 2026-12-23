@@ -1046,13 +1046,14 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="svc-sheet"><span>Google Sheet</span> stock updates the page</div>
           <div class="svc-embed">
             <img class="svc-embed-poster" src="assets/images/projects/konbini-interior.webp" alt="Inside a 3D Japanese convenience store" loading="lazy">
-            <button type="button" class="svc-embed-enter">Enter the store <span aria-hidden="true">&rarr;</span></button>
+            <button type="button" class="svc-embed-enter">Enter the store <svg class="svc-arrow" aria-hidden="true" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M1 6h19M15 1l5 5-5 5"/></svg></button>
             <button type="button" class="svc-embed-close" aria-label="Close the 3D store">&times; Close</button>
             <a class="svc-embed-open" href="https://konbini-3d-demo.pages.dev/" target="_blank" rel="noopener">Open in new tab</a>
             <div class="svc-embed-bar"><span class="svc-guide-desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to walk <i>/</i> drag to look <i>/</i> click products</span><span class="svc-guide-touch">Joystick to walk <i>/</i> drag to look <i>/</i> tap products</span><a class="svc-embed-bar-link" href="https://konbini-3d-demo.pages.dev/" target="_blank" rel="noopener">Open in new tab</a></div>
           </div>
         </div>
       </div>
+      <div class="svc-caption"><b class="svc-caption-title"></b><span class="svc-caption-desc"></span></div>
       <p class="svc-guide"><span class="svc-guide-desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to walk <i>/</i> drag to look <i>/</i> click products</span><span class="svc-guide-touch">Joystick to walk <i>/</i> drag to look <i>/</i> tap products</span></p>
       <label class="svc-field">
         <span>Your shop name</span>
@@ -1060,11 +1061,39 @@ document.addEventListener('DOMContentLoaded', () => {
       </label>
       <p class="svc-hint">Type above. The page changes as you type, same as the editor you get.</p>`;
 
+    const capTitle = demo.querySelector('.svc-caption-title');
+    const capDesc = demo.querySelector('.svc-caption-desc');
     const nameEl = demo.querySelector('.svc-name');
     const input = demo.querySelector('input');
     const sync = () => { nameEl.textContent = input.value.trim() || 'Your shop'; };
     input.addEventListener('input', sync);
     sync();
+
+    // slow, eased scroll (the built-in smooth scroll is too quick to follow)
+    let glideId = 0;
+    const glideTo = (target) => {
+      const html = document.documentElement;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { window.scrollTo(0, target); return; }
+      const startY = window.scrollY;
+      const dist = target - startY;
+      const duration = Math.min(1800, Math.max(1100, Math.abs(dist) * 1.6));
+      const t0 = performance.now();
+      const id = ++glideId;
+      const prev = html.style.scrollBehavior;
+      html.style.scrollBehavior = 'auto';
+      const stop = () => { glideId++; };
+      window.addEventListener('touchstart', stop, { once: true, passive: true });
+      window.addEventListener('wheel', stop, { once: true, passive: true });
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const step = (now) => {
+        if (id !== glideId) { html.style.scrollBehavior = prev; return; }
+        const t = Math.min(1, (now - t0) / duration);
+        window.scrollTo(0, startY + dist * ease(t));
+        if (t < 1) requestAnimationFrame(step);
+        else html.style.scrollBehavior = prev;
+      };
+      requestAnimationFrame(step);
+    };
 
     const list = createEl('div', 'svc-list');
     const rows = config.services.map((service, i) => {
@@ -1073,7 +1102,16 @@ document.addEventListener('DOMContentLoaded', () => {
       row.appendChild(createEl('span', 'svc-row-title', service.title));
       row.appendChild(createEl('span', 'svc-row-desc', service.desc));
       list.appendChild(row);
-      row.addEventListener('click', () => select(i));
+      row.addEventListener('click', () => {
+        select(i);
+        // phones: bring the demo into view so the change is seen
+        if (window.matchMedia('(max-width: 768px)').matches) {
+          const nav = document.querySelector('nav');
+          const offset = (nav ? nav.offsetHeight : 0) + 14;
+          const top = demo.getBoundingClientRect().top + window.scrollY - offset;
+          if (Math.abs(window.scrollY - top) > 24) glideTo(top);
+        }
+      });
       row.addEventListener('mouseenter', () => {
         if (window.matchMedia('(hover: hover)').matches) select(i);
       });
@@ -1081,12 +1119,46 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     let current = 0;
+    let ready = false;
     const select = (i) => {
+      if (i === current && ready) return;
       current = i;
-      demo.dataset.scene = config.services[i].scene;
-      rows.forEach((r, n) => r.classList.toggle('is-active', n === i));
+      const apply = () => {
+        demo.dataset.scene = config.services[i].scene;
+        rows.forEach((r, n) => r.classList.toggle('is-active', n === i));
+        capTitle.textContent = config.services[i].title;
+        capDesc.textContent = config.services[i].desc;
+      };
+      // phones: a slow, soft change (height and fade) instead of a blink
+      const soft = ready &&
+        window.matchMedia('(max-width: 768px)').matches &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!soft) {
+        apply();
+        // desktop: the screen eases in (opacity and a small lift only, so nothing shifts)
+        if (ready && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const page = demo.querySelector('.svc-browser');
+          if (page) {
+            page.getAnimations().forEach((an) => an.cancel());
+            page.animate(
+              [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+              { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            );
+          }
+        }
+        return;
+      }
+      const from = demo.offsetHeight;
+      apply();
+      const to = demo.offsetHeight;
+      demo.getAnimations().forEach((an) => an.cancel());
+      demo.animate(
+        [{ height: from + 'px', opacity: 0.25, overflow: 'hidden' }, { height: to + 'px', opacity: 1, overflow: 'hidden' }],
+        { duration: 900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
     };
     select(0);
+    ready = true;
 
     // 3D store: poster first, the real thing loads only on request
     const EMBED_URL = 'https://konbini-3d-demo.pages.dev/';
@@ -2273,23 +2345,6 @@ const initContactPanel = () => {
   );
   
   observer.observe(playground);
-
-  // phones: the panel would sit on top of the form, so close it there
-  // (the form is rendered later, hence the timeout)
-  setTimeout(() => {
-    const form = document.getElementById('contact-form');
-    if (!form) return;
-
-    new IntersectionObserver((entries) => {
-      if (
-        window.matchMedia('(max-width: 768px)').matches &&
-        entries.some(entry => entry.isIntersecting)
-      ) {
-        hasShown = true;
-        hidePanel();
-      }
-    }).observe(form);
-  }, 0);
 };
 
 initContactPanel();

@@ -1,5 +1,5 @@
 /* Pixel skater from Skate App PH (https://skate-app-ph.pages.dev/),
-   shown beside the contact socials. Sprite code compiled from its skaterSprite.ts. */
+   rides along the top of the footer, looping edge to edge. Sprite code compiled from its skaterSprite.ts. */
 (() => {
 'use strict';
 
@@ -342,7 +342,7 @@ const sequence = (trick) => {
 };
 
 const mount = () => {
-  const row = document.querySelector('.contact-socials');
+  const row = document.querySelector('.footer');
   if (!row) return;
 
   const canvas = document.createElement('canvas');
@@ -350,7 +350,10 @@ const mount = () => {
   canvas.width = FRAME_W;
   canvas.height = FRAME_H + HEADROOM;
   canvas.setAttribute('aria-hidden', 'true');
-  row.appendChild(canvas);
+  const track = document.createElement('div');
+  track.className = 'footer-skate-track';
+  track.appendChild(canvas);
+  row.appendChild(track);
 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -360,16 +363,47 @@ const mount = () => {
     drawFrame(ctx, frame, 0, HEADROOM - lift, 1);
   };
 
-  // reduced motion: one still frame, no loop
+  // reduced motion: one still frame, parked in the middle
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     paint({ frame: ANIMS.push[0], lift: 0 });
+    canvas.style.left = '50%';
     return;
   }
+
+  // ride from the left edge, out of the right edge, back in from the left
+  const SPEED = () => (window.innerWidth <= 768 ? 85 : 120); // px per second
+  let ride = null;
+  const startRide = () => {
+    const keep = ride ? (ride.currentTime % ride.effect.getTiming().duration) / ride.effect.getTiming().duration : 0;
+    if (ride) ride.cancel();
+    const size = canvas.offsetWidth || 72;
+    const dist = track.clientWidth + size;
+    const duration = (dist / SPEED()) * 1000;
+    ride = canvas.animate(
+      [{ transform: 'translateX(' + (-size) + 'px)' }, { transform: 'translateX(' + track.clientWidth + 'px)' }],
+      { duration, iterations: Infinity, easing: 'linear' }
+    );
+    ride.currentTime = keep * duration;
+    if (!visible) ride.pause();
+  };
+  let visible = false;
+  new IntersectionObserver((entries) => {
+    visible = entries.some((e) => e.isIntersecting);
+    if (!ride) return;
+    if (visible) ride.play(); else ride.pause();
+  }).observe(row);
+  startRide();
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(startRide, 150);
+  });
 
   let round = 0;
   let steps = sequence(TRICKS[0]);
   let i = 0;
   setInterval(() => {
+    if (!visible) return;
     if (i >= steps.length) {
       round = (round + 1) % TRICKS.length;
       steps = sequence(TRICKS[round]);
