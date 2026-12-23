@@ -4332,7 +4332,6 @@ body.matrix-mode .site-content {
 .svc-orders-title { display: block; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
 .svc-orders p { display: flex; gap: 8px; margin: 2px 0; }
 .svc-orders em { margin-left: auto; font-style: normal; color: #3E7B4F; }
-.svc-orders p:first-of-type { animation: svcSlide 0.5s ease both; }
 .svc-orders p:first-of-type em { color: #FF5A1F; }
 
 .svc-sheet {
@@ -4382,10 +4381,9 @@ body.matrix-mode .site-content {
   text-align: left;
   font: inherit;
   cursor: pointer;
-  transition: color 0.25s ease, border-color 0.25s ease;
 }
 .svc-row-title { display: block; font-family: var(--font-heading); font-size: clamp(20px, 2.2vw, 26px); line-height: 1.2; }
-.svc-row-desc { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.3s ease, opacity 0.3s ease; }
+.svc-row-desc { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; max-height: 0; overflow: hidden; opacity: 0; }
 .svc-row.is-active { color: var(--text); border-left-color: #FF5A1F; }
 .svc-row.is-active .svc-row-desc { max-height: 6em; opacity: 1; color: var(--text-muted); }
 
@@ -4526,7 +4524,6 @@ body.matrix-mode .site-content {
   .svc-row-desc {
     max-height: none;
     height: 3.1em;
-    transition: opacity 0.3s ease;
   }
   .svc-row.is-active .svc-row-desc { max-height: none; }
   .svc-page,
@@ -4595,4 +4592,20 @@ kbd {
 @media (max-width: 768px) {
   .svc-embed-bar-link { display: block; }
   .svc-embed-bar { font-size: 11px; }
+}
+
+/* tap hint + plus marks on phones (nothing moves by itself) */
+.svc-tap { display: none; }
+@media (max-width: 768px) {
+  .svc-row { position: relative; padding-right: 28px; }
+  .svc-row:not(.is-active)::after {
+    content: "+";
+    position: absolute;
+    right: 4px;
+    top: 0;
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--text-muted);
+  }
+  .svc-tap { display: block; margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
 }

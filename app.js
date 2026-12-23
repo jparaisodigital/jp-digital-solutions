@@ -1073,9 +1073,9 @@ document.addEventListener('DOMContentLoaded', () => {
       row.appendChild(createEl('span', 'svc-row-title', service.title));
       row.appendChild(createEl('span', 'svc-row-desc', service.desc));
       list.appendChild(row);
-      row.addEventListener('click', () => { stopAuto(); select(i); });
+      row.addEventListener('click', () => select(i));
       row.addEventListener('mouseenter', () => {
-        if (window.matchMedia('(hover: hover)').matches) { stopAuto(); select(i); }
+        if (window.matchMedia('(hover: hover)').matches) select(i);
       });
       return row;
     });
@@ -1087,16 +1087,6 @@ document.addEventListener('DOMContentLoaded', () => {
       rows.forEach((r, n) => r.classList.toggle('is-active', n === i));
     };
     select(0);
-
-    // gently cycle through the lines until the visitor takes over
-    let timer = null;
-    const stopAuto = () => { clearInterval(timer); timer = null; stopped = true; };
-    let stopped = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const startAuto = () => {
-      if (stopped || timer) return;
-      timer = setInterval(() => select((current + 1) % rows.length), 4500);
-    };
-    input.addEventListener('focus', stopAuto);
 
     // 3D store: poster first, the real thing loads only on request
     const EMBED_URL = 'https://konbini-3d-demo.pages.dev/';
@@ -1166,7 +1156,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openEmbed = () => {
-      stopAuto();
       if (frame || closing) return;
       const phone = isPhone();
       const start = embed.getBoundingClientRect();
@@ -1212,15 +1201,10 @@ document.addEventListener('DOMContentLoaded', () => {
     new MutationObserver(syncEmbed).observe(demo, { attributes: true, attributeFilter: ['data-scene'] });
     syncEmbed();
 
+    list.appendChild(createEl('p', 'svc-tap', 'Tap a line to preview it'));
     root.appendChild(demo);
     root.appendChild(list);
 
-    new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) startAuto();
-        else { clearInterval(timer); timer = null; }
-      });
-    }, { threshold: 0.4 }).observe(root);
   };
   
   // --- work card builder (shared by work + shopify sections) ---
