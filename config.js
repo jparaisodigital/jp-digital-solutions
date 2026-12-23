@@ -343,7 +343,7 @@ const config = {
       year: "",
       image: "assets/images/projects/pickleball.webp",
       imageHover: "assets/images/projects/pickleback.webp",
-      description: "Pickleball Custom Sytem with Open queue play",
+      description: "Pickleball Custom System with Open queue play",
       link: "https://jp-pickleball-demo.netlify.app/",
       status: "live",
       badge: "",
